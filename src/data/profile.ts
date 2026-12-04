@@ -51,11 +51,12 @@ export const skillGroups: { title: string; sub: string; icon: string; accent: Ac
 export type Role = { role: string; start: string; end?: string; bullets: string[] };
 export type Employer = { company: string; location: string; about: string; roles: Role[] };
 
-// Newest first, both the employers and the roles within each.
+// Newest first, both the employers and the roles within each. Dates and
+// roles follow LinkedIn (linkedin.com/in/nsa94).
 export const employers: Employer[] = [
   {
     company: 'Cut+Dry Inc',
-    location: 'Palo Alto, CA (remote)',
+    location: 'Remote · Contract',
     about:
       'A venture-backed e-commerce platform for the foodservice industry, connecting distributors, restaurants and manufacturers for online ordering, product catalogs, invoicing and payments.',
     roles: [
@@ -72,7 +73,7 @@ export const employers: Employer[] = [
   },
   {
     company: 'Sysco LABS Technologies',
-    location: 'Colombo, Sri Lanka',
+    location: 'Colombo, Sri Lanka · Full-time, hybrid',
     about:
       "The innovation and engineering arm of Sysco, the world's largest foodservice distributor. Its Colombo teams build software across Sysco's business, from sourcing and warehouse operations to e-commerce, pricing and last-mile delivery.",
     roles: [
@@ -81,47 +82,103 @@ export const employers: Employer[] = [
         start: '2024-08',
         end: '2025-12',
         bullets: [
-          'Designed end-to-end features across React, Redux, TypeScript and Spring Boot microservices.',
-          'CI/CD with Jenkins, Docker, GitHub Actions and Terraform: 90% fewer deployment errors, release cycles halved.',
-          'Mentored 3 to 4 engineers on API integration, RBAC and enterprise React practices.',
+          'Led a team of engineers modernising core warehouse management processes.',
+          'Designed REST APIs in Java, Spring Boot and Node.js following Onion Architecture.',
+          'Built a Backend-for-Frontend proxy layer that aggregates data from multiple core services.',
+          'Shipped Redux frontend features with 100% unit test coverage, cutting regressions.',
         ],
       },
       {
         role: 'Senior Software Engineer',
         start: '2022-08',
-        end: '2024-08',
+        end: '2024-07',
         bullets: [
-          'Microservices and REST APIs with Spring Boot and JPA, used by 1,000+ operators.',
-          'Tuned heavy PostgreSQL and Oracle queries from minutes to under 30 seconds.',
-          'Built shared React component libraries that cut frontend timelines by 80%.',
+          'Owned the full lifecycle: requirements, cross-team dependencies, CI/CD, testing and releases.',
+          'REST APIs, responsive UIs and scheduled jobs with Java, Spring Boot, React and Redux on AWS (ECS, S3, DynamoDB, RDS).',
+          'Led a shared UI component library that cut development time by over 80%.',
+          'Reviewed code and mentored developers, reducing tech debt.',
+          'Won the Sysco LABS Hall of Fame 2023 (Supply Chain & Merchandising) with the SWMS New UI team, and the Maverick Award 2023.',
         ],
       },
       {
         role: 'Software Engineer',
         start: '2021-07',
-        end: '2022-08',
+        end: '2022-07',
         bullets: [
-          'Responsive React front ends on secure Spring Boot REST APIs during legacy migrations.',
-          'Better reliability through state management, error handling and SQL tuning.',
+          'Designed key features and fixed bugs to drive adoption of the new warehouse UI.',
+          'REST APIs with Java, Spring Boot and JPA, and React and Redux front ends, deployed on AWS.',
+          'Set up a Jenkins CI/CD pipeline that shortened release cycles.',
+          'Tuned the AWS infrastructure for scalability, cost and availability.',
         ],
       },
     ],
   },
   {
     company: 'Zone24x7 Inc',
-    location: 'Colombo, Sri Lanka',
+    location: 'Colombo, Sri Lanka · Internship',
     about:
       'A San Jose-headquartered technology company founded in 2003, with its engineering centre in Colombo. It builds software and hardware for large retailers and tech companies, including RFID, IoT, robotics and computer vision.',
     roles: [
       {
         role: 'Trainee Associate Software Engineer',
-        start: '2019-07',
-        end: '2020-03',
+        start: '2019-08',
+        end: '2020-02',
         bullets: [
-          'Built an internal code-quality dashboard (Spring Boot, Kotlin, Angular, PostgreSQL) that halved unresolved code smells in three months.',
+          'Built an internal code-quality dashboard with Spring Boot, Angular and PostgreSQL, fed by the SonarQube APIs.',
+          'Automated secure employee-data sync between the ERP and HRMS platforms.',
+          'Contributed to a client warehouse management system modernisation.',
         ],
       },
     ],
+  },
+  {
+    company: 'Fiverr',
+    location: 'Remote · Freelance',
+    about:
+      'Freelance work for clients around the world through the Fiverr marketplace.',
+    roles: [
+      {
+        role: 'Freelance Web Developer',
+        start: '2013-10',
+        end: '2018-12',
+        bullets: [
+          'Designed responsive websites with HTML5, CSS3, JavaScript and jQuery.',
+          'Built and customised WordPress sites with themes and plugins.',
+          'Kept clients happy with on-time delivery and clear communication.',
+        ],
+      },
+      {
+        role: 'Freelance Graphic Designer',
+        start: '2013-09',
+        end: '2017-01',
+        bullets: [],
+      },
+    ],
+  },
+];
+
+// Short excerpts from LinkedIn recommendations, shown on the Experience screen.
+export const recommendations: { quote: string; name: string; role: string; relation: string }[] = [
+  {
+    quote:
+      'Over the years that he was in my team, he consistently delivered good ideas, great implementations and wonderful teamwork.',
+    name: 'Binujaya Padmakumara',
+    role: 'Senior Tech Lead',
+    relation: 'Managed Nuwan directly',
+  },
+  {
+    quote:
+      "He is one of the best developers I've had the pleasure of working with. He has significantly improved our project standards by maintaining a clean and efficient codebase.",
+    name: 'Chamika Jayathilaka',
+    role: 'Technical Lead, Sysco LABS',
+    relation: 'Worked on the same team',
+  },
+  {
+    quote:
+      'Although he is highly skilled as a Frontend expert, his capabilities go far beyond that. He is also a very talented Full Stack Engineer with a strong understanding of both architecture and implementation.',
+    name: 'Vinura Perera',
+    role: 'Associate Technical Lead, Sysco LABS',
+    relation: 'Worked on the same team',
   },
 ];
 

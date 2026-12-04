@@ -1,43 +1,15 @@
 import type { SyntheticEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { art } from '@/data/art';
-import { duration, employers, journey, period, roleCount, skillGroups, tenure } from '@/data/profile';
+import { duration, employers, journey, period, recommendations, roleCount, tenure } from '@/data/profile';
 import { projects, projectSlug, linkLabel, type Project } from '@/data/projects';
 import { contactLinks, isExternal } from '@/data/links';
-import { ArtIcon, ScreenHead } from './ui';
+import { ScreenHead } from './ui';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 // Stops the loading shimmer behind a thumbnail once its media has painted.
 const ready = (e: SyntheticEvent<HTMLElement>) => e.currentTarget.parentElement?.classList.add('ready');
-
-export function Skills() {
-  return (
-    <>
-      <ScreenHead kicker="What I work with" title="Skills" meta={`${skillGroups.length} areas`} />
-      <div className="body grid3">
-        {skillGroups.map(({ title, sub, icon, accent, tags }, i) => (
-          <div key={title} className={`slant skill ${i % 3 ? 'both' : ''}`}>
-            <div className="in">
-              <div className="top">
-                <ArtIcon name={icon} accent={accent} />
-                <div>
-                  <h3 className={accent}>{title}</h3>
-                  <small>{sub}</small>
-                </div>
-              </div>
-              <div className="tags">
-                {tags.map((t) => (
-                  <span key={t}>{t}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
 
 export function Experience() {
   const banner = art('scene-experience');
@@ -46,7 +18,7 @@ export function Experience() {
       <ScreenHead
         kicker="Where I've worked"
         title="Experience"
-        meta={`${employers.length} companies · ${roleCount} roles`}
+        meta={`${roleCount} roles since ${employers.at(-1)!.roles.at(-1)!.start.slice(0, 4)}`}
       />
       <div className="body">
         {banner && <img className="banner" src={banner} alt="" />}
@@ -71,11 +43,13 @@ export function Experience() {
                               {period(r.start, r.end)} · {duration(r.start, r.end)}
                             </span>
                           </div>
-                          <ul className="bullets">
-                            {r.bullets.map((b) => (
-                              <li key={b}>{b}</li>
-                            ))}
-                          </ul>
+                          {r.bullets.length > 0 && (
+                            <ul className="bullets">
+                              {r.bullets.map((b) => (
+                                <li key={b}>{b}</li>
+                              ))}
+                            </ul>
+                          )}
                         </li>
                       ))}
                     </ol>
@@ -89,6 +63,35 @@ export function Experience() {
             );
           })}
         </div>
+
+        <section className="recs" aria-labelledby="recs-title">
+          <h3 id="recs-title" className="cyan">
+            What teammates say
+          </h3>
+          <div className="recs-grid">
+            {recommendations.map((r) => (
+              <figure key={r.name} className="slant rec">
+                <div className="in">
+                  <blockquote>{r.quote}</blockquote>
+                  <figcaption>
+                    <b>{r.name}</b>
+                    <small>
+                      {r.role} · {r.relation}
+                    </small>
+                  </figcaption>
+                </div>
+              </figure>
+            ))}
+          </div>
+          <a
+            className="recs-more"
+            href="https://www.linkedin.com/in/nsa94/details/recommendations/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Read them in full on LinkedIn →
+          </a>
+        </section>
       </div>
     </>
   );

@@ -3,107 +3,86 @@ import { GitHubIcon, LinkedInIcon } from '@/components/site/icons';
 import { ArtIcon } from './ui';
 import { useGoTo } from './nav';
 
+const stats = [
+  { value: '5+', label: 'Years experience' },
+  { value: '10+', label: 'Projects shipped' },
+  { value: '1st', label: 'Class honours' },
+];
+
 export function Profile() {
   const goTo = useGoTo();
   const city = art('city-bg');
 
   return (
     <div className="hero-body">
-        {city && <img className="city" src={city} alt="" />}
+      {city && <img className="city" src={city} alt="" />}
 
-        <div className="left">
+      <div className="left">
+        <div className="idcard-wrap">
           <img className="player" src={art('player-full')} alt="" />
-
           <div className="slant idcard glow-pink">
             <div className="in">
-              <div className="idrow">
+              <div>
+                <span className="kicker">Full-Stack Software Engineer</span>
                 <h1>Nuwan Alawatta</h1>
               </div>
-              <div className="role">Full-Stack Software Engineer</div>
-              <div className="money">
-                <div>
-                  <i className="chip" />
-                  <div>
-                    <small>Experience</small>
-                    <strong>5+ years</strong>
+              <div className="pills">
+                <span className="pill live">Open to roles</span>
+                <span className="pill">Senior · Java, Spring Boot, React</span>
+              </div>
+              <div className="stats">
+                {stats.map((s) => (
+                  <div key={s.label} className="stat">
+                    <b>{s.value}</b>
+                    <small>{s.label}</small>
                   </div>
-                </div>
-                <div>
-                  <i className="chip b" />
-                  <div>
-                    <small>Shipped</small>
-                    <strong>10+ projects</strong>
-                  </div>
-                </div>
-                <div>
-                  <i className="chip c" />
-                  <div>
-                    <small>Degree</small>
-                    <strong>First Class</strong>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="tiles">
-            <button className="slant tile" onClick={() => goTo('projects')}>
-              <div className="in">
-                <div>
-                  <b className="cyan">Projects</b>
-                  <small>See what I've shipped</small>
-                </div>
-                <ArtIcon name="map" accent="cyan" />
+        <div className="tiles">
+          <button className="slant tile" onClick={() => goTo('projects')}>
+            <div className="in">
+              <div>
+                <b className="cyan">Projects</b>
+                <small>See what I've shipped</small>
               </div>
-            </button>
-            <button className="slant both tile" onClick={() => goTo('experience')}>
-              <div className="in">
-                <ArtIcon name="backend" />
-                <div style={{ textAlign: 'right' }}>
-                  <b className="pink">Experience</b>
-                  <small>See where I've worked</small>
-                </div>
+              <ArtIcon name="map" accent="cyan" />
+            </div>
+          </button>
+          <button className="slant both tile" onClick={() => goTo('experience')}>
+            <div className="in">
+              <ArtIcon name="backend" />
+              <div style={{ textAlign: 'right' }}>
+                <b className="pink">Experience</b>
+                <small>See where I've worked</small>
               </div>
-            </button>
-          </div>
+            </div>
+          </button>
+        </div>
 
+        <div className="actions">
           <a className="bigbtn" href="/Nuwan_Alawatta_CV.pdf" download>
             <b>Download CV</b>
             <small>Save a copy for later</small>
           </a>
-        </div>
-
-        <div className="right">
-          <img className="portrait" src={art('hero-portrait')} alt="Illustrated portrait of Nuwan holding a keyboard" />
-          <div className="hexes">
-            <div className="hex hx1">
-              <div>
-                <small>Status</small>
-                <b className="cyan">Open to roles</b>
-              </div>
-            </div>
-            <a className="hex hx3" href="https://github.com/nuwan94" target="_blank" rel="noreferrer" aria-label="GitHub">
-              <div>
-                <GitHubIcon width={34} height={34} />
-              </div>
-            </a>
-            <a className="hex hx4" href="https://linkedin.com/in/nsa94" target="_blank" rel="noreferrer" aria-label="LinkedIn">
-              <div>
-                <LinkedInIcon width={28} height={28} />
-              </div>
-            </a>
-            <div className="hex hx5">
-              <div>
-                <small>Level</small>
-                <span>Senior</span>
-                <small>Full-stack</small>
-              </div>
-            </div>
-          </div>
-          <button className="exit" onClick={() => goTo('contact')}>
+          <button className="act contact" onClick={() => goTo('contact')}>
             CONTACT
           </button>
+          <a className="act icon" href="https://linkedin.com/in/nsa94" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+            <LinkedInIcon width={24} height={24} />
+          </a>
+          <a className="act icon" href="https://github.com/nuwan94" target="_blank" rel="noreferrer" aria-label="GitHub">
+            <GitHubIcon width={26} height={26} />
+          </a>
         </div>
+      </div>
+
+      <div className="right">
+        <img className="portrait" src={art('hero-portrait')} alt="Illustrated portrait of Nuwan holding a keyboard" />
+      </div>
     </div>
   );
 }

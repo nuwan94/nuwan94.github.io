@@ -1,16 +1,8 @@
 import { art } from '@/data/art';
 
-const tips = [
-  'Press <b>Q</b> and <b>E</b> to switch menu tabs.',
-  'Press <b>M</b> to turn sound effects on or off.',
-  'Open any project for the <b>full case study</b>: what it does, the stack and a demo.',
-  'The CV is one click away: look for the big <b>Download CV</b> bar.',
-  '5+ years across <b>Cut+Dry</b>, <b>Sysco LABS</b> and <b>Zone24x7</b>.',
-];
-
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const loadImage = (src?: string) =>
+const preload = (src?: string) =>
   new Promise<void>((resolve) => {
     if (!src) return resolve();
     const img = new Image();
@@ -18,29 +10,29 @@ const loadImage = (src?: string) =>
     img.src = src;
   });
 
-// Fills the loading screen from index.html with a random tip, waits for the
-// fonts and the profile art (capped at 4s), then fades it out. The screen is
-// held a moment on the first visit of a session so it reads as intentional.
+// Runs the loading screen from index.html: a short minimum delay while the
+// fonts and the Profile art load, then a fade. `intro` on <html> plays the
+// Profile page's intro as the loader fades; it is removed once that's done
+// so later visits to the Profile don't replay it.
 export async function boot() {
+  const root = document.documentElement;
   const el = document.getElementById('boot');
   if (!el) return;
-  const tip = el.querySelector('.boot-tip');
-  if (tip) tip.innerHTML = `TIP: ${tips[Math.floor(Math.random() * tips.length)]}`;
 
-  const start = performance.now();
-  let firstVisit = true;
-  try {
-    firstVisit = !sessionStorage.getItem('nuwan.booted');
-    sessionStorage.setItem('nuwan.booted', '1');
-  } catch {
-    // storage blocked: treat as a first visit
-  }
+  const minimum = 1800;
+  el.style.setProperty('--boot-ms', `${minimum}ms`);
 
-  const art$ = ['hero-portrait', 'player-full', 'avatar', 'city-bg'].map((n) => loadImage(art(n)));
-  await Promise.race([Promise.all([document.fonts?.ready, ...art$]), sleep(4000)]);
+  const ready = Promise.all([
+    document.fonts?.ready,
+    ...['city-bg', 'hero-portrait', 'player-full', 'avatar'].map((name) => preload(art(name))),
+  ]);
+  // On a slow connection, show the site after 6s anyway.
+  await Promise.race([Promise.all([ready, sleep(minimum)]), sleep(6000)]);
 
-  const hold = (firstVisit ? 1100 : 250) - (performance.now() - start);
-  if (hold > 0) await sleep(hold);
+  el.classList.add('ready');
+  await sleep(250);
   el.classList.add('done');
+  root.classList.add('intro');
   setTimeout(() => el.remove(), 600);
+  setTimeout(() => root.classList.remove('intro'), 3500);
 }

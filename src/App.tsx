@@ -1,7 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { MainMenu } from '@/components/gta/MainMenu';
 import { Profile } from '@/components/gta/Profile';
-import { Contact, Education, Experience, Projects, Skills } from '@/components/gta/Sections';
+import { Contact, Education, Experience, Projects } from '@/components/gta/Sections';
+import { Skills } from '@/components/gta/Skills';
 import { ProjectPage } from '@/pages/ProjectPage';
 
 function App() {
