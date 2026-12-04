@@ -1,14 +1,15 @@
 // Menu sound effects, synthesised with Web Audio so there are no files to load.
-// Off by default; the visitor's choice is remembered.
+// On by default (browsers keep audio silent until the first click, which the
+// loading screen asks for); a visitor who turns it off stays off.
 
 export type Sound = 'tick' | 'select' | 'whoosh' | 'confirm' | 'off';
 
 const KEY = 'nuwan.sfx';
 let enabled = (() => {
   try {
-    return localStorage.getItem(KEY) === 'on';
+    return localStorage.getItem(KEY) !== 'off';
   } catch {
-    return false;
+    return true;
   }
 })();
 const listeners = new Set<() => void>();
@@ -79,6 +80,8 @@ export const sfx = {
   },
   play(name: Sound) {
     if (!enabled) return;
+    // Audio can't start before the visitor's first click or key press.
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     try {
       sounds[name]();
     } catch {
