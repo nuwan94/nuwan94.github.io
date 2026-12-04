@@ -1,19 +1,25 @@
-import { Routes, Route } from 'react-router-dom';
-import { HomePage } from '@/pages/HomePage';
-import { ProjectsPage } from '@/pages/ProjectsPage';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { MainMenu } from '@/components/gta/MainMenu';
+import { Profile } from '@/components/gta/Profile';
+import { Contact, Education, Experience, Projects, Skills } from '@/components/gta/Sections';
 import { ProjectPage } from '@/pages/ProjectPage';
-import { ScrollToTop } from '@/components/site/ScrollToTop';
 
 function App() {
   return (
-    <>
-      <ScrollToTop />
+    <div className="gta">
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/projects" element={<ProjectsPage />} />
-        <Route path="/projects/:slug" element={<ProjectPage />} />
+        <Route element={<MainMenu />}>
+          <Route index element={<Profile />} />
+          <Route path="skills" element={<Skills />} />
+          <Route path="experience" element={<Experience />} />
+          <Route path="education" element={<Education />} />
+          <Route path="projects" element={<Projects />} />
+          <Route path="projects/:slug" element={<ProjectPage />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
       </Routes>
-    </>
+    </div>
   );
 }
 

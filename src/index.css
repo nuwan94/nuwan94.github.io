@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: 'Space Grotesk', system-ui, sans-serif;
-    --font-sans: 'Manrope', system-ui, sans-serif;
+    --font-heading: 'Saira Condensed', system-ui, sans-serif;
+    --font-sans: 'Saira', system-ui, sans-serif;
     --color-cosmic-blue: var(--cosmic-blue);
     --color-cosmic-purple: var(--cosmic-purple);
     --color-sidebar-ring: var(--sidebar-ring);

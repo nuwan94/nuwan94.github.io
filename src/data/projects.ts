@@ -34,18 +34,14 @@ export const linkLabel = (url: string) =>
 export const projectSlug = (p: Project) =>
   p.headline.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// How many projects (from the top of the list) are shown on the home page.
-// Everything after this is only on /projects.
-export const HOME_PROJECT_LIMIT = 3;
-
 export const projects: Project[] = [
   {
-    stat: 'Ongoing',
-    statLabel: 'Since Jan 2026',
+    stat: '10 mos',
+    statLabel: 'Jan – Oct 2026',
     tag: 'Cut+Dry Inc',
     headline: 'Cut+Dry',
     description:
-      "Contributing to Cut+Dry's core B2B e-commerce platform, connecting foodservice distributors, restaurants, and manufacturers for online ordering, invoicing, and payments. Re-architecting core application workflows and refactoring backend API contracts to reduce tech debt and improve performance and maintainability.",
+      "Worked on Cut+Dry's core B2B e-commerce platform, connecting foodservice distributors, restaurants, and manufacturers for online ordering, invoicing, and payments. Re-architected core application workflows and refactored backend API contracts to reduce tech debt and improve performance and maintainability.",
     tech: ['java', 'springBoot', 'hibernate', 'react', 'graphql', 'apollographql', 'php', 'circleci', 'aws'],
     from: 'from-cosmic-blue/22 to-cosmic-purple/16',
     video: cutAndDryVideo,
