@@ -1,0 +1,106 @@
+// Menu sound effects, synthesised with Web Audio so there are no files to load.
+// Off by default; the visitor's choice is remembered.
+
+export type Sound = 'tick' | 'select' | 'whoosh' | 'confirm' | 'off';
+
+const KEY = 'nuwan.sfx';
+let enabled = (() => {
+  try {
+    return localStorage.getItem(KEY) === 'on';
+  } catch {
+    return false;
+  }
+})();
+const listeners = new Set<() => void>();
+let ctx: AudioContext | null = null;
+
+function audio() {
+  ctx ??= new AudioContext();
+  if (ctx.state === 'suspended') void ctx.resume();
+  return ctx;
+}
+
+// One oscillator note with a fast attack and exponential decay.
+function tone(type: OscillatorType, from: number, to: number, dur: number, gain: number, delay = 0) {
+  const a = audio();
+  const t = a.currentTime + delay;
+  const osc = a.createOscillator();
+  const g = a.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g).connect(a.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
+}
+
+// Filtered noise swept upwards: an airy "whoosh".
+function whoosh(dur: number, gain: number) {
+  const a = audio();
+  const t = a.currentTime;
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const band = a.createBiquadFilter();
+  band.type = 'bandpass';
+  band.Q.value = 1.4;
+  band.frequency.setValueAtTime(380, t);
+  band.frequency.exponentialRampToValueAtTime(2600, t + dur);
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + dur * 0.35);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(band).connect(g).connect(a.destination);
+  src.start(t);
+}
+
+const sounds: Record<Sound, () => void> = {
+  tick: () => tone('triangle', 2100, 1700, 0.035, 0.035),
+  select: () => {
+    tone('triangle', 620, 640, 0.07, 0.07);
+    tone('triangle', 930, 960, 0.09, 0.06, 0.05);
+  },
+  whoosh: () => whoosh(0.24, 0.16),
+  confirm: () => [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f * 1.01, 0.16, 0.06, i * 0.06)),
+  off: () => {
+    tone('triangle', 784, 760, 0.08, 0.06);
+    tone('triangle', 523, 500, 0.12, 0.05, 0.07);
+  },
+};
+
+export const sfx = {
+  get enabled() {
+    return enabled;
+  },
+  play(name: Sound) {
+    if (!enabled) return;
+    try {
+      sounds[name]();
+    } catch {
+      // Audio can fail (no output device, blocked context); sound is optional.
+    }
+  },
+  setEnabled(on: boolean) {
+    if (on === enabled) return;
+    if (!on) sfx.play('off');
+    enabled = on;
+    try {
+      localStorage.setItem(KEY, on ? 'on' : 'off');
+    } catch {
+      // private mode: keep it for this visit only
+    }
+    if (on) sfx.play('confirm');
+    listeners.forEach((l) => l());
+  },
+  subscribe(fn: () => void) {
+    listeners.add(fn);
+    return () => {
+      listeners.delete(fn);
+    };
+  },
+};
