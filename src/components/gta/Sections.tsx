@@ -11,7 +11,16 @@ import {
   type Project,
   type ProjectCategory,
 } from '@/data/projects';
-import { lightChipLogos, TechIcon } from '@/components/site/tech-icons';
+import { lightChipLogos, TechIcon, techLabels, type TechIconName } from '@/components/site/tech-icons';
+
+const hireFacts: [string, string][] = [
+  ['Looking for', 'Software Engineer · Full-Stack or Backend'],
+  ['Where', 'Singapore · open to remote'],
+  ['Available', 'Now'],
+  ['Work pass', 'Requires Employment Pass sponsorship'],
+  ['Experience', '5+ yrs full-time · 10+ building for the web'],
+];
+const hireStack: TechIconName[] = ['java', 'springBoot', 'react', 'typescript', 'aws'];
 import { contactLinks, isExternal } from '@/data/links';
 import { ScreenHead } from './ui';
 import { ReplyNote } from './MyClock';
@@ -332,10 +341,26 @@ export function Contact() {
           <span className="badge live" style={{ alignSelf: 'flex-start' }}>
             Now hiring?
           </span>
-          <p>
-            I'm looking for a full-time Full-Stack or Backend role in Singapore. Five years of enterprise Java, Spring
-            Boot and React, and a habit of shipping side projects.
-          </p>
+          {/* Everything a recruiter screens for, on one card. */}
+          <dl className="hire">
+            {hireFacts.map(([term, value]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+            <div className="wide">
+              <dt>Core stack</dt>
+              <dd className="stack">
+                {hireStack.map((name) => (
+                  <span key={name} className={`logo ${lightChipLogos.has(name) ? 'light' : ''}`} title={techLabels[name]}>
+                    <TechIcon name={name} size={18} />
+                    {techLabels[name]}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          </dl>
           <ReplyNote />
           <div className="links">
             {[...contactLinks].reverse().map(({ label, href, display, Icon }) => (

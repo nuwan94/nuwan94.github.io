@@ -3,6 +3,7 @@ import { MainMenu } from '@/components/gta/MainMenu';
 import { Profile } from '@/components/gta/Profile';
 import { Contact, Education, Experience, Projects } from '@/components/gta/Sections';
 import { Skills } from '@/components/gta/Skills';
+import { PiedPiper } from '@/components/gta/PiedPiper';
 import { ProjectPage } from '@/pages/ProjectPage';
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
+      <PiedPiper />
     </div>
   );
 }

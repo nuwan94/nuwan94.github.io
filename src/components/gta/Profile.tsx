@@ -29,7 +29,7 @@ export function Profile() {
               </div>
               <div className="pills">
                 <span className="pill live">Open to roles</span>
-                <span className="pill">Senior · 5+ yrs Java, Spring Boot, React</span>
+                <span className="pill">5+ yrs · Java, Spring Boot, React</span>
               </div>
               <div className="stats">
                 {stats.map((s) => (
