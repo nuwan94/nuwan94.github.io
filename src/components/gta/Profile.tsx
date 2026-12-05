@@ -1,18 +1,22 @@
+import { Fragment } from 'react';
 import { art } from '@/data/art';
 import { GitHubIcon, LinkedInIcon } from '@/components/site/icons';
 import { ArtIcon } from './ui';
 import { useGoTo } from './nav';
 import { CvButton } from './CvButton';
 import { useModeText } from '@/lib/modes';
+import { useCheat } from '@/lib/cheats';
 
 const stats = [
-  { value: '10+', label: 'Years building for the web' },
-  { value: '25+', label: 'Projects shipped' },
-  { value: '1st', label: 'Class honours' },
+  // rich: the same number with three commas (the trescomas cheat).
+  { value: '10+', rich: '10,000,000,000+', label: 'Years building for the web' },
+  { value: '25+', rich: '25,000,000,000+', label: 'Projects shipped' },
+  { value: '1st', rich: '1,000,000,000st', label: 'Class honours' },
 ];
 
 export function Profile() {
   const t = useModeText();
+  const comas = useCheat('rich');
   const goTo = useGoTo();
   const city = art('city-bg');
 
@@ -33,10 +37,24 @@ export function Profile() {
                 <span className="pill live">{t('Open to roles')}</span>
                 <span className="pill">5+ yrs · Java, Spring Boot, React</span>
               </div>
-              <div className="stats">
+              <div className={`stats ${comas ? 'comas' : ''}`}>
                 {stats.map((s) => (
                   <div key={s.label} className="stat">
-                    <b>{s.value}</b>
+                    <b key={String(comas)}>
+                      {/* Narrow columns wrap the long version after a comma. */}
+                      {comas
+                        ? s.rich.split(',').map((part, i) => (
+                            <Fragment key={i}>
+                              {i > 0 && (
+                                <>
+                                  ,<wbr />
+                                </>
+                              )}
+                              {part}
+                            </Fragment>
+                          ))
+                        : s.value}
+                    </b>
                     <small>{s.label}</small>
                   </div>
                 ))}
@@ -71,10 +89,22 @@ export function Profile() {
           <button className="act contact" onClick={() => goTo('contact')}>
             CONTACT
           </button>
-          <a className="act icon" href="https://linkedin.com/in/nsa94" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+          <a
+            className="act icon"
+            href="https://linkedin.com/in/nsa94"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="LinkedIn"
+          >
             <LinkedInIcon width={24} height={24} />
           </a>
-          <a className="act icon" href="https://github.com/nuwan94" target="_blank" rel="noreferrer" aria-label="GitHub">
+          <a
+            className="act icon"
+            href="https://github.com/nuwan94"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub"
+          >
             <GitHubIcon width={26} height={26} />
           </a>
         </div>

@@ -1,55 +1,44 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { cheats, type Flag } from '@/lib/cheats';
 import { sfx } from '@/lib/sfx';
 import { useMode } from '@/lib/modes';
 import { formatMyTime } from '@/lib/mytime';
+import { progress, useFound } from '@/lib/progress';
+import { projectList, projectSlug } from '@/data/projects';
+import { hash } from '@/lib/hash';
+import { code, secret, type Code } from '@/lib/secret';
 
-// Easter eggs. Typed anywhere on the site (keys echo in a small terminal line
-// that hints the rest of a cheat once you've started one), plus a click egg
-// on the header avatar. Mostly Silicon Valley nods.
+// Easter eggs. Typed anywhere on the site (keys echo in a small terminal
+// line), plus a click egg on the header avatar. Mostly Silicon Valley nods.
+// The codes only exist as fingerprints in the build (see lib/secret.ts), so
+// they can't be read out of the shipped JavaScript.
 
 type Toast = { title: string; sub: string; id: number };
 type Stamp = { x: number; y: number; id: number };
 
 type Cheat = {
-  keys: string[];
+  code: Code;
+  // Counts towards the found counter (the help entries don't).
+  collect?: boolean;
   // For the ? help list: the name with most letters hidden, and a teaser.
   masked: string;
   teaser: string;
   run: () => void;
 };
 
-const word = (s: string) => s.split('');
-const KONAMI = [
-  'arrowup',
-  'arrowup',
-  'arrowdown',
-  'arrowdown',
-  'arrowleft',
-  'arrowright',
-  'arrowleft',
-  'arrowright',
-  'b',
-  'a',
-];
 const IDLE_MS = 1800;
-const glyph: Record<string, string> = {
-  arrowup: '↑',
-  arrowdown: '↓',
-  arrowleft: '←',
-  arrowright: '→',
-  escape: 'esc',
-  ' ': '␣',
-};
-const show = (k: string) => glyph[k] ?? k;
-// Arrows and named keys read better spaced out; letters run together.
-const spaced = (keys: string[]) => keys.some((k) => /[↑↓←→]/.test(k) || k === 'esc');
-const joined = (keys: string[]) => keys.join(spaced(keys) ? ' ' : '').replace(/␣/g, ' ');
+// Keys as single characters (what the codes are made of).
+const glyph: Record<string, string> = { arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→' };
+// Arrows read better spaced out; letters run together.
+const joined = (keys: string[]) => (keys.some((k) => /[↑↓←→]/.test(k)) ? keys.join(' ') : keys.join(''));
+const idOf = (c: Code) => String(c.h);
+// Menu shortcuts a cheat can contain: Q and E switch tabs, M toggles sound.
+const MENU_KEYS = new Set(['q', 'e', 'm']);
 
 const SUDO_LINES = [
-  '$ sudo hire nuwan',
+  secret`$ sudo hire nuwan`,
   '[sudo] password for recruiter: ********',
   'Checking references........ ok',
   'Verifying 5+ yrs Java, Spring Boot, React... ok',
@@ -65,14 +54,22 @@ const BANNER = String.raw`
  |_| |_|\__,_| \_/\_/ \__,_|_| |_|(_) \__,_|\___| \_/
 `;
 
+// Collectibles: every cheat with an id, plus the avatar click egg.
+const TOTAL = 11;
+const SCREENS = ['/', '/skills', '/experience', '/education', '/projects', '/contact'];
+const CASE_STUDIES = projectList().map((p) => `/projects/${projectSlug(p)}`);
+
 export function Cheats() {
   const navigate = useNavigate();
   const mode = useMode();
   const [toast, setToast] = useState<Toast | null>(null);
-  const [line, setLine] = useState<{ typed: string[]; hint: string[]; done?: boolean } | null>(null);
+  const [line, setLine] = useState<{ typed: string[]; done?: boolean } | null>(null);
   const [stamps, setStamps] = useState<Stamp[] | null>(null);
   const [sudo, setSudo] = useState(0); // lines of the sudo transcript shown
   const [help, setHelp] = useState(false);
+  const [banner, setBanner] = useState<{ title: string; sub: string; note: string; id: number } | null>(null);
+  const { found, names } = useFound();
+  const { pathname } = useLocation();
   const [wanted, setWanted] = useState(false);
   const [magnet, setMagnet] = useState(0); // id of the current run, 0 when off
   const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -87,26 +84,29 @@ export function Cheats() {
     };
 
     const piedpiper = () => {
-      const on = toggle('piedpiper');
+      const on = toggle('middleout');
       sfx.play(on ? 'confirm' : 'off');
       if (on) say('Middle-out compression enabled', 'Weissman score: 5.2 · type it again to switch back');
-      else say('Pied Piper mode off', 'Back to the usual colours');
+      else say(secret`Pied Piper mode off`, 'Back to the usual colours');
     };
     return [
       {
-        keys: word('piedpiper'),
+        code: code`piedpiper`,
+        collect: true,
         masked: 'p•••••••r',
         teaser: 'Middle-out, all the way down',
         run: piedpiper,
       },
       {
-        keys: KONAMI,
+        code: code`↑↑↓↓←→←→ba`,
+        collect: true,
         masked: '↑↑↓↓ ←→←→ • •',
         teaser: 'The classic. Same as above',
         run: piedpiper,
       },
       {
-        keys: word('hotdog'),
+        code: code`hotdog`,
+        collect: true,
         masked: 'h••••g',
         teaser: 'Is it, though?',
         run: () => {
@@ -122,40 +122,44 @@ export function Cheats() {
         },
       },
       {
-        keys: word('gilfoyle'),
+        code: code`gilfoyle`,
+        collect: true,
         masked: 'g••••••e',
         teaser: 'Honest statuses. Brutally honest',
         run: () => {
-          const on = toggle('gilfoyle');
+          const on = toggle('anton');
           sfx.play(on ? 'alert' : 'off');
           if (on) say('Son of Anton has taken over', 'Colour is a distraction. Statuses are honest now');
-          else say('Gilfoyle mode off', 'Statuses are polite again');
+          else say(secret`Gilfoyle mode off`, 'Statuses are polite again');
         },
       },
       {
-        keys: word('hooli'),
+        code: code`hooli`,
+        collect: true,
         masked: 'h•••i',
         teaser: 'Corporate synergy',
         run: () => {
-          const on = toggle('hooli');
+          const on = toggle('synergy');
           sfx.play(on ? 'confirm' : 'off');
-          if (on) say('Welcome to Hooli', 'This portfolio has been acquired. Making the world a better place™');
-          else say('You quit Hooli', 'Good call');
+          if (on) say(secret`Welcome to Hooli`, 'This portfolio has been acquired. Making the world a better place™');
+          else say(secret`You quit Hooli`, 'Good call');
         },
       },
       {
-        keys: word('bachmanity'),
+        code: code`bachmanity`,
+        collect: true,
         masked: 'b••••••••y',
         teaser: 'Luau on a burn rate',
         run: () => {
-          const on = toggle('bachmanity');
+          const on = toggle('tiki');
           sfx.play(on ? 'luau' : 'off');
-          if (on) say('Welcome to Bachmanity', 'Tiki torches lit. Funding not guaranteed');
-          else say('Bachmanity dissolved', 'The money ran out. It always does');
+          if (on) say(secret`Welcome to Bachmanity`, 'Tiki torches lit. Funding not guaranteed');
+          else say(secret`Bachmanity dissolved`, 'The money ran out. It always does');
         },
       },
       {
-        keys: word('sudo hire nuwan'),
+        code: code`sudo hire nuwan`,
+        collect: true,
         masked: 's••• h••• n••••',
         teaser: 'With great power…',
         run: () => {
@@ -175,7 +179,8 @@ export function Cheats() {
       },
       {
         // Vice City's "women follow you" cheat, recast for a hiring site.
-        keys: word('chickmagnet'),
+        code: code`chickmagnet`,
+        collect: true,
         masked: 'c•••••••••t',
         teaser: 'Irresistible. Professionally',
         run: () => {
@@ -184,28 +189,42 @@ export function Cheats() {
         },
       },
       {
-        keys: word('motherload'),
+        code: code`trescomas`,
+        collect: true,
+        masked: 't•••••••s',
+        teaser: 'Real money',
+        run: () => {
+          sfx.play('pop');
+          cheats.set('rich', true);
+          navigate('/');
+          say(secret`Tres Comas`, 'Real money has three commas');
+          setTimeout(() => cheats.set('rich', false), 5000);
+        },
+      },
+      {
+        code: code`motherload`,
+        collect: true,
         masked: 'm••••••••d',
         teaser: 'Infinite experience. Briefly',
         run: () => {
           sfx.play('confirm');
-          cheats.set('motherload', true);
+          cheats.set('maxed', true);
           navigate('/skills');
-          say('Motherload!', 'Every skill: 100 projects');
+          say(secret`Motherload!`, 'Every skill: 100 projects');
           setTimeout(() => {
-            cheats.set('motherload', false);
+            cheats.set('maxed', false);
             say('Just kidding', 'Those are the real numbers');
           }, 4500);
         },
       },
       {
-        keys: ['?'],
+        code: code`?`,
         masked: '?',
         teaser: 'This list',
         run: () => setHelp(true),
       },
       {
-        keys: word('/help'),
+        code: code`/help`,
         masked: '/help',
         teaser: 'Also this list',
         run: () => setHelp(true),
@@ -227,53 +246,59 @@ export function Cheats() {
       'color:#3ce0e8;font-size:13px',
     );
 
+    // Keys typed in a row (reset when typing pauses), as single characters.
     let typed: string[] = [];
-    let echo: string[] = [];
     let soundBefore = sfx.enabled;
+    // Records a found cheat (by fingerprint, with its name as typed); finding
+    // the last one earns a 100% banner once the cheat's own effect has had its
+    // moment.
+    const collect = (id: string, name: string) => {
+      if (!progress.find(id, name) || progress.found.length < TOTAL || !progress.once('all-cheats')) return;
+      setTimeout(() => {
+        sfx.play('mission');
+        setBanner({
+          title: '100% completion',
+          sub: 'Every cheat found',
+          note: 'You might be the first',
+          id: Date.now(),
+        });
+      }, 3600);
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       const t = e.target as HTMLElement;
       if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
       // Some keyboard layouts report Shift+/ by code only.
-      const key = e.code === 'Slash' && e.shiftKey ? '?' : e.key.toLowerCase();
-      if (key.length > 1 && !glyph[key]) return; // Shift, Tab, F-keys...
-      // We run before the menu's own key handler, so this is the state before M toggles it.
-      if (key === 'm') soundBefore = sfx.enabled;
+      const raw = e.code === 'Slash' && e.shiftKey ? '?' : e.key.toLowerCase();
+      const key = glyph[raw] ?? raw;
+      if (key.length > 1) return; // Shift, Tab, Escape, F-keys...
 
-      typed = [...typed, key].slice(-16);
-      echo = [...echo, key].slice(-16);
+      // Without the codes in hand we can't tell a cheat from other typing, so
+      // treat any run of keys as typing: from the third key on, Q/E/M stop
+      // driving the menu and space stops scrolling the page. A run that began
+      // with M has already toggled sound; put it back.
+      const run = typed.length;
+      if (run === 0) soundBefore = sfx.enabled;
+      if (run >= 2 && MENU_KEYS.has(key)) e.stopImmediatePropagation();
+      if (run >= 1 && key === ' ') e.preventDefault();
+      if (run === 2 && typed[0] === 'm' && sfx.enabled !== soundBefore) sfx.setEnabled(soundBefore);
 
-      // Longest cheat prefix the last keys spell, if any.
-      let match: { cheat: Cheat; n: number } | null = null;
-      for (const cheat of listRef.current) {
-        const min = cheat.keys.length === 1 ? 1 : 2;
-        for (let n = cheat.keys.length; n >= min; n--) {
-          if (n <= (match?.n ?? 0)) break;
-          if (cheat.keys.slice(0, n).every((k, i) => typed[typed.length - n + i] === k)) {
-            match = { cheat, n };
-            break;
-          }
-        }
-      }
-
-      // Halfway through a cheat, keep its keys from also driving the menu
-      // (E switches tabs, arrows flip projects, M toggles sound).
-      if (match && match.n >= 3) e.stopImmediatePropagation();
-      if (match && key === ' ') e.preventDefault(); // no page scroll mid-cheat
-      // "motherload" starts with M, which already toggled sound: undo that.
-      if (match?.n === 2 && match.cheat.keys[0] === 'm' && sfx.enabled !== soundBefore) sfx.setEnabled(soundBefore);
-
+      typed = [...typed, key].slice(-24);
       clearTimeout(idle.current);
-      if (match && match.n === match.cheat.keys.length) {
+      const hit = listRef.current.find(
+        (c) => typed.length >= c.code.n && hash(typed.slice(-c.code.n).join('')) === c.code.h,
+      );
+      if (hit) {
+        const name = typed.slice(-hit.code.n);
         typed = [];
-        echo = [];
-        setLine({ typed: match.cheat.keys.map(show), hint: [], done: true });
-        match.cheat.run();
+        setLine({ typed: name, done: true });
+        hit.run();
+        if (hit.collect) collect(idOf(hit.code), joined(name));
       } else {
-        setLine({ typed: echo.map(show), hint: match ? match.cheat.keys.slice(match.n).map(show) : [] });
+        setLine({ typed });
       }
       idle.current = setTimeout(() => {
-        echo = [];
+        typed = [];
         setLine(null);
       }, IDLE_MS);
     };
@@ -288,6 +313,7 @@ export function Cheats() {
         clicks = [];
         sfx.play('alert');
         setWanted(true);
+        collect('wanted', '🖱 × 5');
         setTimeout(() => setWanted(false), 6000);
       }
     };
@@ -300,6 +326,37 @@ export function Cheats() {
       clearTimeout(idle.current);
     };
   }, []);
+
+  // In synergy mode the header logo text comes from here (scrambled in the
+  // build) rather than from the stylesheet.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    if (mode === 'synergy') root.setProperty('--brand-alt', JSON.stringify(secret`hooli`));
+    else root.removeProperty('--brand-alt');
+  }, [mode]);
+
+  // Mission passed: every screen visited; 100% once every case study is read.
+  useEffect(() => {
+    progress.visit(pathname);
+    let earned: { title: string; sub: string; note: string } | null = null;
+    if (progress.visited(SCREENS) && progress.once('mission'))
+      earned = { title: 'Mission passed!', sub: 'Respect +', note: 'Every screen explored' };
+    else if (progress.visited(CASE_STUDIES) && progress.once('case-studies'))
+      earned = { title: 'Case closed', sub: 'Respect ++', note: 'Every case study read' };
+    if (!earned) return;
+    const won = earned;
+    const t = setTimeout(() => {
+      sfx.play('mission');
+      setBanner({ ...won, id: Date.now() });
+    }, 700);
+    return () => clearTimeout(t);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!banner) return;
+    const t = setTimeout(() => setBanner(null), 4800);
+    return () => clearTimeout(t);
+  }, [banner]);
 
   useEffect(() => {
     if (!toast) return;
@@ -335,18 +392,30 @@ export function Cheats() {
     overlay = (
       <div className="cheat-help" role="dialog" aria-label="Cheat codes" onClick={() => setHelp(false)}>
         <div className="box" onClick={(e) => e.stopPropagation()}>
-          <h3>Cheat codes</h3>
-          <p>Type them anywhere. No spoilers.</p>
+          <h3>
+            Cheat codes
+            {found.length >= TOTAL && <em className="done">100%</em>}
+          </h3>
+          <p>
+            Type them anywhere. Found{' '}
+            <b>
+              {Math.min(found.length, TOTAL)} / {TOTAL}
+            </b>
+          </p>
           <ul>
             {list
-              .filter((c) => c.keys[0] !== '?' && c.masked !== '/help')
-              .map((c) => (
-                <li key={c.masked}>
-                  <code>{c.masked}</code>
-                  <span>{c.teaser}</span>
-                </li>
-              ))}
-            <li>
+              .filter((c) => c.collect)
+              .map((c) => {
+                const id = idOf(c.code);
+                const got = found.includes(id);
+                return (
+                  <li key={c.masked} className={got ? 'got' : ''}>
+                    <code>{got ? (names[id] ?? c.masked) : c.masked}</code>
+                    <span>{c.teaser}</span>
+                  </li>
+                );
+              })}
+            <li className={found.includes('wanted') ? 'got' : ''}>
               <code>🖱 × 5</code>
               <span>My face, top left. Keep clicking</span>
             </li>
@@ -358,46 +427,42 @@ export function Cheats() {
 
   return (
     <>
-      {mode === 'gilfoyle' && <AntonStatus />}
-      {mode === 'hooli' && (
-        <div className="hooli-banner" aria-hidden>
+      {mode === 'anton' && <AntonStatus />}
+      {mode === 'synergy' && (
+        <div className="synergy-banner" aria-hidden>
           <span>
-            Hooli · Making the world a better place · Now with 30% more synergy · Hooli XYZ: moonshots, mostly · Your
-            data is safe with us (terms apply) · Hooli · Making the world a better place
+            {secret`Hooli · Making the world a better place · Now with 30% more synergy · Hooli XYZ: moonshots, mostly · Your data is safe with us (terms apply) · Hooli · Making the world a better place`}
           </span>
         </div>
       )}
-      {mode === 'bachmanity' && <Bachmanity />}
+      {mode === 'tiki' && <Bachmanity />}
       {line && (
         <div className={`cheat-line ${line.done ? 'done' : ''}`} aria-hidden>
           <span className="prompt">
-            {mode === 'gilfoyle'
-              ? 'gilfoyle@anton:~$'
-              : mode === 'hooli'
-                ? 'hooli-os>'
-                : mode === 'bachmanity'
-                  ? 'erlich@bachmanity:~$'
+            {mode === 'anton'
+              ? 'root@anton:~$'
+              : mode === 'synergy'
+                ? secret`hooli-os>`
+                : mode === 'tiki'
+                  ? secret`erlich@bachmanity:~$`
                   : '>'}
           </span>
           <span className="text">
             {joined(line.typed)}
             {!line.done && <i className="caret" />}
-            {line.hint.length > 0 && (
-              <span className="hint">{spaced(line.hint) ? ` ${joined(line.hint)}` : joined(line.hint)}</span>
-            )}
           </span>
           {line.done && <span className="ok">✓ cheat activated</span>}
         </div>
       )}
       {stamps && (
-        <div className="hotdog" aria-live="polite">
+        <div className="scan-stamps" aria-live="polite">
           {stamps.map((s) => (
             <span key={s.id} className="stamp" style={{ left: s.x, top: s.y }}>
-              Not hotdog
+              {secret`Not hotdog`}
             </span>
           ))}
           <div className="seefood">
-            <b>SeeFood</b> scanned {stamps.length} image{stamps.length === 1 ? '' : 's'}: 0 hotdogs found
+            <b>SeeFood</b> scanned {stamps.length} image{stamps.length === 1 ? '' : 's'}: {secret`0 hotdogs found`}
           </div>
         </div>
       )}
@@ -412,6 +477,13 @@ export function Cheats() {
         </div>
       )}
       {overlay}
+      {banner && (
+        <div key={`banner-${banner.id}`} className="mission" role="status">
+          <b>{banner.title}</b>
+          <span>{banner.sub}</span>
+          <small>{banner.note}</small>
+        </div>
+      )}
       {toast && (
         <div key={`toast-${toast.id}`} className="pp-toast" role="status">
           <b>{toast.title}</b>
@@ -480,7 +552,7 @@ function AntonStatus() {
           </span>
           <small>
             {btc.change <= -10
-              ? 'Crashing. Gilfoyle saw this coming'
+              ? secret`Crashing. Gilfoyle saw this coming`
               : btc.falling
                 ? 'Dropping. The alarm is working as intended'
                 : down
@@ -564,7 +636,7 @@ function Bachmanity() {
         )}
       <div className={`burn ${broke ? 'broke' : ''}`} role="status">
         <span>
-          🌺 <b>Bachmanity</b> burn rate
+          🌺 <b>{secret`Bachmanity`}</b> burn rate
         </span>
         <span className="spent">{usd.format(spent)} spent</span>
         <small>
