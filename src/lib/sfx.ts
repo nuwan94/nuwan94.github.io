@@ -2,7 +2,8 @@
 // On by default (browsers keep audio silent until the first click, which the
 // loading screen asks for); a visitor who turns it off stays off.
 
-export type Sound = 'tick' | 'select' | 'whoosh' | 'confirm' | 'off' | 'alert' | 'buzz' | 'luau' | 'ring';
+export type Sound =
+  'tick' | 'select' | 'whoosh' | 'confirm' | 'off' | 'alert' | 'buzz' | 'luau' | 'ring' | 'mission' | 'pop';
 
 const KEY = 'nuwan.sfx';
 let enabled = (() => {
@@ -79,6 +80,16 @@ const sounds: Record<Sound, () => void> = {
   buzz: () => {
     tone('sawtooth', 150, 120, 0.45, 0.08);
     tone('square', 110, 90, 0.45, 0.04);
+  },
+  // Rising fanfare for "Mission passed".
+  mission: () => {
+    [392, 523, 659, 784].forEach((f, i) => tone('square', f, f, 0.12, 0.035, i * 0.1));
+    [1047, 1319].forEach((f) => tone('triangle', f, f * 0.99, 0.9, 0.05, 0.42));
+  },
+  // Cork / bottle-cap pop (tres comas).
+  pop: () => {
+    tone('sine', 260, 1100, 0.07, 0.12);
+    whoosh(0.18, 0.1);
   },
   // Phone trill: two quick bursts of alternating tones (the chickmagnet cheat).
   ring: () =>

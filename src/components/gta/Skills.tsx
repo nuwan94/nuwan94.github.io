@@ -111,7 +111,7 @@ export function Skills() {
   const group = skillGroups[active];
   const [open, setOpen] = useState<{ label: string; el: HTMLElement } | null>(null);
   const close = useCallback(() => setOpen(null), []);
-  const motherload = useCheat('motherload');
+  const motherload = useCheat('maxed');
 
   const select = (i: number) => {
     const next = (i + skillGroups.length) % skillGroups.length;

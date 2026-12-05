@@ -1,11 +1,12 @@
 // Copy for the gilfoyle, hooli and bachmanity cheat modes: the same site, re-captioned.
 // Anything not listed keeps its normal text.
 import { useCheat } from './cheats';
+import { secret } from './secret';
 
-type Mode = 'gilfoyle' | 'hooli' | 'bachmanity';
+type Mode = 'anton' | 'synergy' | 'tiki';
 
 const copy: Record<Mode, Record<string, string>> = {
-  gilfoyle: {
+  anton: {
     "Where I've worked": 'Places I tolerated',
     Background: 'Mandatory schooling',
     "Things I've built": 'Things that work. Mostly',
@@ -19,29 +20,29 @@ const copy: Record<Mode, Record<string, string>> = {
     Available: 'Available (reluctantly)',
     Weekend: 'Weekend (do not disturb)',
   },
-  hooli: {
+  synergy: {
     "Where I've worked": 'Synergy history',
     Background: 'Learning journey',
     "Things I've built": 'Disruptive deliverables',
     'Get in touch': "Let's circle back",
     'What I work with': 'Core competencies',
-    'Full-Stack Software Engineer': 'Senior Vice President of Synergy, Hooli XYZ',
+    'Full-Stack Software Engineer': secret`Senior Vice President of Synergy, Hooli XYZ`,
     'Open to roles': 'Open to acqui-hires',
-    '© 2026 Nuwan Alawatta': '© 2026 Hooli XYZ. All rights reserved, especially yours',
+    '© 2026 Nuwan Alawatta': secret`© 2026 Hooli XYZ. All rights reserved, especially yours`,
     Sleeping: 'In a nap pod',
     Working: 'In a synergy meeting',
     Available: 'Thought-leading',
     Weekend: 'Mandatory fun',
   },
-  bachmanity: {
+  tiki: {
     "Where I've worked": 'Companies I spiritually incubated',
     Background: 'Where my genius was first noticed',
     "Things I've built": 'Visionary ventures',
     'Get in touch': 'Request an audience',
     'What I work with': 'Tools I have personally mastered',
-    'Full-Stack Software Engineer': 'Visionary. Founder. Bachmanity co-founder',
+    'Full-Stack Software Engineer': secret`Visionary. Founder. Bachmanity co-founder`,
     'Open to roles': 'Open to board seats',
-    '© 2026 Nuwan Alawatta': '© 2026 Bachmanity · Funded, then spent on a party',
+    '© 2026 Nuwan Alawatta': secret`© 2026 Bachmanity · Funded, then spent on a party`,
     Sleeping: 'Asleep in the incubator',
     Working: 'Visioning',
     Available: 'Holding court',
@@ -50,10 +51,10 @@ const copy: Record<Mode, Record<string, string>> = {
 };
 
 export function useMode(): Mode | null {
-  const gilfoyle = useCheat('gilfoyle');
-  const hooli = useCheat('hooli');
-  const bachmanity = useCheat('bachmanity');
-  return gilfoyle ? 'gilfoyle' : hooli ? 'hooli' : bachmanity ? 'bachmanity' : null;
+  const gilfoyle = useCheat('anton');
+  const hooli = useCheat('synergy');
+  const bachmanity = useCheat('tiki');
+  return gilfoyle ? 'anton' : hooli ? 'synergy' : bachmanity ? 'tiki' : null;
 }
 
 // Returns a function that swaps a caption for the current mode's version.

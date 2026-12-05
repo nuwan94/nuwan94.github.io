@@ -29,7 +29,7 @@ export function MyClock() {
   const now = useNow();
   const status = statusAt(now);
   const offset = offsetFromVisitor();
-  const gilfoyle = useCheat('gilfoyle');
+  const gilfoyle = useCheat('anton');
   const t = useModeText();
   const label = t(statusLabel[status]);
 

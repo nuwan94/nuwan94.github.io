@@ -1,10 +1,10 @@
 // Shared state for the easter-egg cheats: toggles that last for the browser
-// session (piedpiper, gilfoyle, hooli, bachmanity) and short-lived ones (motherload).
+// session (piedpiper, gilfoyle, hooli, bachmanity) and short-lived ones (motherload, trescomas).
 // Components read them with useCheat().
 import { useSyncExternalStore } from 'react';
 
-export type Flag = 'piedpiper' | 'gilfoyle' | 'hooli' | 'bachmanity' | 'motherload';
-const PERSIST: Flag[] = ['piedpiper', 'gilfoyle', 'hooli', 'bachmanity'];
+export type Flag = 'middleout' | 'anton' | 'synergy' | 'tiki' | 'maxed' | 'rich';
+const PERSIST: Flag[] = ['middleout', 'anton', 'synergy', 'tiki'];
 const key = (f: Flag) => `nuwan.cheat.${f}`;
 
 const state = new Map<Flag, boolean>();
