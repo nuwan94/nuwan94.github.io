@@ -5,6 +5,7 @@ import { areaSlug, skillGroups } from '@/data/profile';
 import { parentOf, projects, projectSlug, type Project } from '@/data/projects';
 import { lightChipLogos, TechIcon, techLabels, type TechIconName } from '@/components/site/tech-icons';
 import { sfx } from '@/lib/sfx';
+import { useCheat } from '@/lib/cheats';
 import { ArtIcon, ScreenHead } from './ui';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -110,6 +111,7 @@ export function Skills() {
   const group = skillGroups[active];
   const [open, setOpen] = useState<{ label: string; el: HTMLElement } | null>(null);
   const close = useCallback(() => setOpen(null), []);
+  const motherload = useCheat('motherload');
 
   const select = (i: number) => {
     const next = (i + skillGroups.length) % skillGroups.length;
@@ -214,9 +216,9 @@ export function Skills() {
                     </span>
                     <span className="label">
                       <b>{label}</b>
-                      {used > 0 && (
-                        <small>
-                          {used} project{used > 1 ? 's' : ''}
+                      {(used > 0 || motherload) && (
+                        <small className={motherload ? 'cheat' : ''}>
+                          {motherload ? 100 : used} project{used > 1 || motherload ? 's' : ''}
                         </small>
                       )}
                     </span>

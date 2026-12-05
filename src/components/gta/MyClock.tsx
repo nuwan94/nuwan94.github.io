@@ -9,6 +9,10 @@ import {
   statusLabel,
   type Status,
 } from '@/lib/mytime';
+import { useEffect, useRef } from 'react';
+import { useCheat } from '@/lib/cheats';
+import { sfx } from '@/lib/sfx';
+import { useModeText } from '@/lib/modes';
 import { useNow } from './nav';
 
 const detail = (status: Status, now: Date) => {
@@ -25,11 +29,21 @@ export function MyClock() {
   const now = useNow();
   const status = statusAt(now);
   const offset = offsetFromVisitor();
+  const gilfoyle = useCheat('gilfoyle');
+  const t = useModeText();
+  const label = t(statusLabel[status]);
+
+  // In gilfoyle mode an alarm sounds whenever my status changes.
+  const last = useRef(status);
+  useEffect(() => {
+    if (last.current !== status && gilfoyle) sfx.play('alert');
+    last.current = status;
+  }, [status, gilfoyle]);
   return (
-    <div className="side r clock" tabIndex={0} aria-label={`${statusLabel[status]}, my time in ${MY_CITY}`}>
+    <div className="side r clock" tabIndex={0} aria-label={`${label}, my time in ${MY_CITY}`}>
       <span className={`presence ${status}`}>
         <i aria-hidden />
-        {statusLabel[status]}
+        {label}
       </span>
       <span>
         <b>{formatMyTime(now, { weekday: 'short', month: 'short', day: 'numeric' })}</b>,{' '}
