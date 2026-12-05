@@ -41,6 +41,8 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -48,3 +50,17 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Posts the result to Slack (shared workflow: github.com/nuwan94/workflows).
+  # Skips quietly until the SLACK_WEBHOOK_URL secret is set on this repo.
+  notify:
+    if: always()
+    needs: [build, deploy]
+    uses: nuwan94/workflows/.github/workflows/slack-notify.yml@v1
+    with:
+      result: ${{ needs.deploy.result == 'success' && 'success' || (contains(needs.*.result, 'cancelled') && 'cancelled' || 'failure') }}
+      project: nuwan.dev
+      environment: GitHub Pages
+      url: ${{ needs.deploy.outputs.url }}
+    secrets:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

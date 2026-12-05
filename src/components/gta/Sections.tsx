@@ -1,12 +1,23 @@
 import type { SyntheticEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { art } from '@/data/art';
 import { duration, employers, journey, period, recommendations, roleCount, tenure } from '@/data/profile';
-import { projects, projectSlug, linkLabel, type Project } from '@/data/projects';
+import {
+  categories,
+  projectList,
+  projectSlug,
+  linkLabel,
+  subProjects,
+  type Project,
+  type ProjectCategory,
+} from '@/data/projects';
+import { lightChipLogos, TechIcon } from '@/components/site/tech-icons';
 import { contactLinks, isExternal } from '@/data/links';
 import { ScreenHead } from './ui';
+import { ReplyNote } from './MyClock';
 
 const pad = (n: number) => String(n).padStart(2, '0');
+const count = (n: number) => `${n} project${n === 1 ? '' : 's'}`;
 
 // Stops the loading shimmer behind a thumbnail once its media has painted.
 const ready = (e: SyntheticEvent<HTMLElement>) => e.currentTarget.parentElement?.classList.add('ready');
@@ -161,24 +172,33 @@ export function Education() {
   );
 }
 
-function ProjectCard({ p, n }: { p: Project; n: number }) {
-  const to = `/projects/${projectSlug(p)}`;
+function ProjectCard({ p, n, type }: { p: Project; n: number; type?: ProjectCategory }) {
+  const subs = subProjects(p).length;
+  const to = `/projects/${projectSlug(p)}${type ? `?type=${type}` : ''}`;
   return (
     <article className="save">
       <Link className="cover" to={to} aria-label={`Open ${p.headline}`} />
-      <div className="shot">
-        {p.video ? (
+      <div className={`shot ${p.thumb || p.video || p.image ? '' : 'ready empty'}`}>
+        {p.thumb ? (
+          <img src={p.thumb} alt="" loading="lazy" onLoad={ready} />
+        ) : p.video ? (
           <video src={p.video} muted loop playsInline autoPlay preload="metadata" onLoadedData={ready} />
         ) : (
           p.image && <img src={p.image} alt="" loading="lazy" onLoad={ready} />
         )}
+        {!p.thumb && !p.video && !p.image && <span className="ph">{p.headline}</span>}
         <span className="slot">{pad(n)}</span>
-        {!p.image && <span className="stat">{p.stat}</span>}
+        {!p.image && !p.thumb && p.stat && <span className="stat">{p.stat}</span>}
       </div>
       <div className="meta">
         <span className="tag">{p.tag}</span>
         <h3>{p.headline}</h3>
         <p>{p.description}</p>
+        {subs > 0 && !type && (
+          <Link className="subs-note" to="/projects?type=work">
+            + {subs} sub-projects in Work
+          </Link>
+        )}
         <div className="go">
           <Link to={to}>View project →</Link>
           {p.link && (
@@ -192,14 +212,109 @@ function ProjectCard({ p, n }: { p: Project; n: number }) {
   );
 }
 
+// A smaller piece of work inside a main project: no media, just the essentials.
+function SubCard({ p, n }: { p: Project; n: string }) {
+  const to = `/projects/${projectSlug(p)}?type=work`;
+  return (
+    <article className="save sub">
+      <Link className="cover" to={to} aria-label={`Open ${p.headline}`} />
+      <div className="meta">
+        <span className="tag">
+          <b>{n}</b> Sub-project
+        </span>
+        <h3>{p.headline}</h3>
+        <p>{p.description}</p>
+        <div className="go">
+          <span className="logos">
+            {p.tech.map((name) => (
+              <span key={name} className={`logo ${lightChipLogos.has(name) ? 'light' : ''}`}>
+                <TechIcon name={name} size={16} />
+              </span>
+            ))}
+          </span>
+          <Link to={to}>View →</Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function Projects() {
+  // ?type=work etc. filters the grid; the choice stays in the URL so it can be
+  // shared and so a case study can link back to the same view.
+  const [params, setParams] = useSearchParams();
+  const type = categories.find((c) => c.id === params.get('type'))?.id;
+  const shown = projectList(type);
+  const pick = (id?: ProjectCategory) => setParams(id ? { type: id } : {}, { replace: true });
+  const main = shown.filter((p) => !p.parent);
+  // Work is grouped by company, each main project followed by its sub-projects.
+  const companies = [...new Set(main.map((p) => p.tag))];
+
   return (
     <>
-      <ScreenHead kicker="Things I've built" title="Projects" meta={`${projects.length} projects`} />
-      <div className="body saves">
-        {projects.map((p, i) => (
-          <ProjectCard key={p.headline} p={p} n={i + 1} />
-        ))}
+      <ScreenHead
+        kicker="Things I've built"
+        title="Projects"
+        meta={count(shown.length)}
+      />
+      <div className="body">
+        <div className="filters" role="group" aria-label="Filter projects">
+          {[{ id: undefined, label: 'All' }, ...categories].map((c) => (
+            <button
+              key={c.label}
+              className={`chip ${type === c.id ? 'on' : ''}`}
+              aria-pressed={type === c.id}
+              onClick={() => pick(c.id)}
+            >
+              {c.label}
+              <span>{projectList(c.id).length}</span>
+            </button>
+          ))}
+        </div>
+        {(!type || type === 'client') && (
+          <p className="filters-note">
+            Plus freelance web and design work for clients on Fiverr (2013–2018), not listed here.{' '}
+            <Link to="/experience">See Experience →</Link>
+          </p>
+        )}
+        {type === 'work' ? (
+          <div key="work" className="companies">
+            {companies.map((company) => (
+              <section key={company} className="company">
+                <h3 className="company-head">
+                  {company}
+                  <span>{count(shown.filter((p) => p.tag === company).length)}</span>
+                </h3>
+                <div className="saves">
+                  {main
+                    .filter((p) => p.tag === company)
+                    .map((p) => {
+                      const subs = subProjects(p);
+                      const n = main.indexOf(p) + 1;
+                      const card = <ProjectCard key={p.headline} p={p} n={n} type={type} />;
+                      if (!subs.length) return card;
+                      return (
+                        <div key={p.headline} className="family">
+                          {card}
+                          <div className="subs">
+                            {subs.map((q, i) => (
+                              <SubCard key={q.headline} p={q} n={`${pad(n)}.${i + 1}`} />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div key={type ?? 'all'} className="saves">
+            {shown.map((p, i) => (
+              <ProjectCard key={p.headline} p={p} n={i + 1} type={type} />
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
@@ -221,6 +336,7 @@ export function Contact() {
             I'm looking for a full-time Full-Stack or Backend role in Singapore. Five years of enterprise Java, Spring
             Boot and React, and a habit of shipping side projects.
           </p>
+          <ReplyNote />
           <div className="links">
             {[...contactLinks].reverse().map(({ label, href, display, Icon }) => (
               <a

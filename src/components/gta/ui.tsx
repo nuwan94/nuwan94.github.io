@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AppWindow, ClipboardCheck, Cloud, Cpu, Database, FileDown, Map, Server, type LucideIcon } from 'lucide-react';
+import { AppWindow, ClipboardCheck, Cloud, Cpu, Database, FileDown, Gamepad2, Map, Server, type LucideIcon } from 'lucide-react';
 import { art } from '@/data/art';
 import type { Accent } from '@/data/profile';
 
@@ -24,6 +24,7 @@ const glyphs: Record<string, LucideIcon> = {
   cloud: Cloud,
   ai: Cpu,
   practices: ClipboardCheck,
+  games: Gamepad2,
   map: Map,
   cv: FileDown,
 };

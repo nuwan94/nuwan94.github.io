@@ -3,8 +3,9 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { Volume2, VolumeX } from 'lucide-react';
 import { art } from '@/data/art';
 import { sfx } from '@/lib/sfx';
-import { tabFor, tabs, useNow } from './nav';
+import { tabFor, tabs } from './nav';
 import { useUiFx } from './fx';
+import { MyClock } from './MyClock';
 
 const SITE_TITLE = 'Nuwan Alawatta — Full-Stack Software Engineer';
 
@@ -14,7 +15,6 @@ const SITE_TITLE = 'Nuwan Alawatta — Full-Stack Software Engineer';
 export function MainMenu() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const now = useNow();
   const tab = tabFor(pathname);
   const sound = useSyncExternalStore(sfx.subscribe, () => sfx.enabled);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -90,10 +90,7 @@ export function MainMenu() {
               E
             </span>
           </nav>
-          <div className="side r clock">
-            <b>{now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</b>,{' '}
-            {now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-          </div>
+          <MyClock />
         </header>
 
         <main className="screen" ref={screenRef}>

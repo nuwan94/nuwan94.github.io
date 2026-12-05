@@ -2,10 +2,11 @@ import { art } from '@/data/art';
 import { GitHubIcon, LinkedInIcon } from '@/components/site/icons';
 import { ArtIcon } from './ui';
 import { useGoTo } from './nav';
+import { CvButton } from './CvButton';
 
 const stats = [
-  { value: '5+', label: 'Years experience' },
-  { value: '10+', label: 'Projects shipped' },
+  { value: '10+', label: 'Years building for the web' },
+  { value: '25+', label: 'Projects shipped' },
   { value: '1st', label: 'Class honours' },
 ];
 
@@ -28,7 +29,7 @@ export function Profile() {
               </div>
               <div className="pills">
                 <span className="pill live">Open to roles</span>
-                <span className="pill">Senior · Java, Spring Boot, React</span>
+                <span className="pill">Senior · 5+ yrs Java, Spring Boot, React</span>
               </div>
               <div className="stats">
                 {stats.map((s) => (
@@ -64,10 +65,7 @@ export function Profile() {
         </div>
 
         <div className="actions">
-          <a className="bigbtn" href="/Nuwan_Alawatta_CV.pdf" download>
-            <b>Download CV</b>
-            <small>Save a copy for later</small>
-          </a>
+          <CvButton />
           <button className="act contact" onClick={() => goTo('contact')}>
             CONTACT
           </button>
