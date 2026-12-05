@@ -1,7 +1,8 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { skillGroups } from '@/data/profile';
+import { useSearchParams } from 'react-router-dom';
+import { areaSlug, skillGroups } from '@/data/profile';
 import { projects } from '@/data/projects';
-import { TechIcon, techLabels, type TechIconName } from '@/components/site/tech-icons';
+import { lightChipLogos, TechIcon, techLabels, type TechIconName } from '@/components/site/tech-icons';
 import { sfx } from '@/lib/sfx';
 import { ArtIcon, ScreenHead } from './ui';
 
@@ -11,8 +12,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const iconFor = new Map(
   (Object.entries(techLabels) as [TechIconName, string][]).map(([name, label]) => [label.toLowerCase(), name]),
 );
-// Black logos that need flipping to read on the dark panel.
-const darkLogos = new Set<TechIconName>(['nextjs', 'apacheKafka', 'express', 'socketio', 'apollographql', 'vercel']);
 
 // How many projects on the Projects screen use a given technology.
 const projectCount = (name?: TechIconName) => (name ? projects.filter((p) => p.tech.includes(name)).length : 0);
@@ -29,7 +28,11 @@ const initials = (label: string) =>
 // Skills as a pause-menu list: pick an area on the left (click, or the arrow
 // keys) and its tools fill the panel on the right.
 export function Skills() {
-  const [active, setActive] = useState(0);
+  // ?area=backend (from a project page's tech tiles) opens on that area.
+  const [params] = useSearchParams();
+  const [active, setActive] = useState(() =>
+    Math.max(0, skillGroups.findIndex((g) => areaSlug(g.title) === params.get('area'))),
+  );
   const group = skillGroups[active];
 
   const select = (i: number) => {
@@ -65,7 +68,7 @@ export function Skills() {
               aria-selected={i === active}
               aria-controls="skill-panel"
               tabIndex={i === active ? 0 : -1}
-              className={`skill-row ${i === active ? 'active' : ''}`}
+              className={`menu-row ${i === active ? 'active' : ''}`}
               data-sfx="none"
               onClick={() => select(i)}
             >
@@ -107,7 +110,7 @@ export function Skills() {
                 const used = projectCount(icon);
                 return (
                   <li key={label} className="tech" style={{ '--i': i } as CSSProperties}>
-                    <span className={`logo ${icon && darkLogos.has(icon) ? 'invert' : ''}`}>
+                    <span className={`logo ${icon && lightChipLogos.has(icon) ? 'light' : ''}`}>
                       {icon ? <TechIcon name={icon} size={30} /> : <span className="mono">{initials(label)}</span>}
                     </span>
                     <span className="label">

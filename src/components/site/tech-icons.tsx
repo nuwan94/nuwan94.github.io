@@ -34,7 +34,7 @@ export const techIcons = {
   postgresql: devicon('postgresql/postgresql-original'),
   mysql: devicon('mysql/mysql-original'),
   redis: devicon('redis/redis-original'),
-  aws: devicon('amazonwebservices/amazonwebservices-original-wordmark'),
+  aws: devicon('amazonwebservices/amazonwebservices-original'),
   docker: devicon('docker/docker-original'),
   terraform: devicon('terraform/terraform-original'),
   githubActions: devicon('githubactions/githubactions-original'),
@@ -70,6 +70,19 @@ export const techIcons = {
 } as const;
 
 export type TechIconName = keyof typeof techIcons;
+
+// Dark logos that disappear on the dark theme; shown on a light chip instead.
+export const lightChipLogos = new Set<TechIconName>([
+  'nextjs',
+  'apacheKafka',
+  'kafka',
+  'express',
+  'socketio',
+  'apollographql',
+  'vercel',
+  'aws',
+  'oracle',
+]);
 
 // Human-readable label per icon — used for tooltips/aria-labels anywhere a
 // TechIconName is displayed without its own hand-written caption.

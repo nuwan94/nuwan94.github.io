@@ -224,3 +224,15 @@ export const tenure = (e: Employer) => {
 };
 
 export const roleCount = employers.reduce((n, e) => n + e.roles.length, 0);
+
+// URL-friendly id for a skill area ("Cloud & DevOps" -> "cloud-devops"),
+// used by /skills?area=... links.
+export const areaSlug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+// The skill area that lists a technology, matched by its label.
+export const areaFor = (label: string) =>
+  skillGroups.find((g) => g.tags.some((t) => t.toLowerCase() === label.toLowerCase()));
