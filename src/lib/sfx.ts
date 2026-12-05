@@ -2,7 +2,7 @@
 // On by default (browsers keep audio silent until the first click, which the
 // loading screen asks for); a visitor who turns it off stays off.
 
-export type Sound = 'tick' | 'select' | 'whoosh' | 'confirm' | 'off';
+export type Sound = 'tick' | 'select' | 'whoosh' | 'confirm' | 'off' | 'alert' | 'buzz' | 'luau' | 'ring';
 
 const KEY = 'nuwan.sfx';
 let enabled = (() => {
@@ -72,6 +72,24 @@ const sounds: Record<Sound, () => void> = {
     tone('triangle', 784, 760, 0.08, 0.06);
     tone('triangle', 523, 500, 0.12, 0.05, 0.07);
   },
+  // Insistent two-tone alarm (the gilfoyle cheat).
+  alert: () =>
+    [0, 0.18, 0.36, 0.54].forEach((d, i) => tone('square', i % 2 ? 660 : 880, i % 2 ? 650 : 870, 0.16, 0.05, d)),
+  // Low game-show "wrong answer" buzzer (the hotdog cheat).
+  buzz: () => {
+    tone('sawtooth', 150, 120, 0.45, 0.08);
+    tone('square', 110, 90, 0.45, 0.04);
+  },
+  // Phone trill: two quick bursts of alternating tones (the chickmagnet cheat).
+  ring: () =>
+    [0, 0.05, 0.1, 0.15, 0.32, 0.37, 0.42, 0.47].forEach((d, i) =>
+      tone('sine', i % 2 ? 1180 : 1420, i % 2 ? 1180 : 1420, 0.05, 0.05, d),
+    ),
+  // Plucky ukulele-ish strum up a major chord (the bachmanity cheat).
+  luau: () =>
+    [392, 523, 659, 784, 659, 784].forEach((f, i) =>
+      tone('triangle', f, f * 0.995, 0.22, 0.055, i * 0.09 + (i > 3 ? 0.12 : 0)),
+    ),
 };
 
 export const sfx = {

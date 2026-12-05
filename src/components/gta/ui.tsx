@@ -2,9 +2,12 @@ import type { ReactNode } from 'react';
 import { AppWindow, ClipboardCheck, Cloud, Cpu, Database, FileDown, Gamepad2, Map, Server, type LucideIcon } from 'lucide-react';
 import { art } from '@/data/art';
 import type { Accent } from '@/data/profile';
+import { useModeText } from '@/lib/modes';
 
 // Heading row at the top of each menu screen.
 export function ScreenHead({ kicker, title, meta }: { kicker: ReactNode; title: ReactNode; meta?: ReactNode }) {
+  const t = useModeText();
+  if (typeof kicker === 'string') kicker = t(kicker);
   return (
     <header className="screen-head">
       <div>

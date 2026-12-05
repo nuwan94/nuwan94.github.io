@@ -606,6 +606,144 @@ body {
 :root.piedpiper { filter: hue-rotate(155deg) saturate(0.9); }
 :root.piedpiper :is(img, video, iframe) { filter: hue-rotate(-155deg) saturate(1.1); }
 .pp-toast { position: fixed; left: 50%; bottom: 72px; z-index: 100; display: grid; gap: 2px; padding: 14px 22px; border-radius: 12px; translate: -50% 0; text-align: center; color: #f3eefc; background: rgba(20, 13, 38, 0.97); border: 1px solid #ff3d8b; box-shadow: 0 0 30px rgba(255, 61, 139, 0.45); font-family: 'Saira', sans-serif; animation: pp-toast 3.2s ease both; }
+.cheat-line { position: fixed; left: 28px; bottom: 74px; z-index: 100; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 56px); padding: 8px 14px; border-radius: 8px; font: 500 15px/1.2 ui-monospace, 'Cascadia Code', Consolas, monospace; color: #e6e0f5; background: rgba(10, 6, 22, 0.92); border: 1px solid rgba(60, 224, 232, 0.35); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7); white-space: nowrap; overflow: hidden; pointer-events: none; }
+.cheat-line .prompt { color: #3ce0e8; }
+.cheat-line .text { display: inline-flex; align-items: center; white-space: pre; }
+.cheat-line .hint { color: rgba(169, 156, 201, 0.45); }
+.cheat-line .caret { width: 2px; height: 16px; margin: 0 1px; background: #3ce0e8; animation: caret 1s steps(1) infinite; }
+.cheat-line.done { border-color: #ff3d8b; }
+.cheat-line .ok { color: #ff3d8b; font-weight: 700; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* hooli: corporate mode. Pinks turn Hooli blue and cyans turn yellow; media
+   and the multicolour logo are turned back. */
+:root.hooli { filter: hue-rotate(-100deg) saturate(1.1); }
+:root.hooli :is(img, video, iframe), :root.hooli .gta .brand span { filter: hue-rotate(100deg) saturate(0.91); }
+/* Colours below are chosen to land on navy panels and a four-colour slash
+   after the -100deg rotation (e.g. #2d101b -> #10182c). */
+:root.hooli body, :root.hooli #boot { background: #2d101b; }
+:root.hooli .gta { --bg: #2d101b; --panel: rgba(73, 31, 47, 0.78); --panel-2: rgba(98, 41, 63, 0.62); }
+:root.hooli .gta::before { background: linear-gradient(165deg, #fc55a6 0 25%, #1e8600 25% 50%, #00f89e 50% 75%, #628be6 75%); }
+.hooli-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 95; overflow: hidden; height: 26px; color: #fff; background: #1a1a2e; border-bottom: 1px solid rgba(255, 255, 255, 0.15); font: 600 12.5px/26px 'Saira', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.hooli-banner span { display: inline-block; padding-left: 100%; animation: marquee 28s linear infinite; }
+@keyframes marquee { to { transform: translateX(-100%); } }
+
+/* gilfoyle: monochrome, everything */
+:root.gilfoyle { filter: grayscale(1) contrast(1.12); }
+:root.gilfoyle .gta { cursor: crosshair; }
+:root.gilfoyle .cheat-line .prompt { color: #fff; }
+.anton { position: fixed; right: 28px; bottom: 74px; z-index: 95; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 8px 14px; border-radius: 8px; font: 500 13px/1.3 ui-monospace, 'Cascadia Code', Consolas, monospace; color: #e6e6e6; background: rgba(8, 8, 8, 0.92); border: 1px solid rgba(255, 255, 255, 0.25); pointer-events: none; }
+.anton i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: caret 1.2s steps(1) infinite; }
+.anton small { grid-column: 2; font-size: 11px; color: #9a9a9a; }
+.anton.hot { border-color: #fff; }
+.anton .btc { grid-column: 2; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, 0.25); font-weight: 700; }
+.anton .btc.down { animation: caret 1s steps(1) 6; }
+.anton.hot i { animation-duration: 0.3s; }
+@media (max-width: 640px) { .anton { display: none; } }
+
+/* hooli: corporate mode */
+:root.hooli .gta .brand span { font-size: 0; }
+:root.hooli .gta .brand span::after { content: 'hooli'; font-size: 26px; font-weight: 700; letter-spacing: 0.02em; background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root.hooli .gta .screen-head h2::after { content: '™'; font-size: 0.45em; vertical-align: super; margin-left: 4px; }
+
+/* bachmanity: tiki luau. Warm the whole palette towards sunset; media is
+   turned back. */
+:root.bachmanity { filter: hue-rotate(40deg) sepia(0.6) saturate(1.7); }
+:root.bachmanity :is(img, video, iframe) { filter: hue-rotate(-40deg) saturate(0.75); }
+/* Turned back so the wood stays brown and the flames orange. */
+:root.bachmanity :is(.tiki, .burn) { filter: hue-rotate(-40deg); }
+:root.bachmanity .gta footer.hints { position: relative; }
+.tiki { position: absolute; left: 50%; bottom: 6px; translate: -50% 0; display: flex; align-items: flex-end; gap: 14px; pointer-events: none; }
+.tiki-head { width: 56px; height: auto; transform-origin: bottom center; animation: tiki-bob 2.6s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)); }
+.tiki-head:nth-child(even) { width: 46px; animation-delay: -1.3s; }
+.tiki-head .wood { fill: #7a4a26; stroke: #3d2212; stroke-width: 3; }
+.tiki-head .brow { fill: #5c3519; }
+.tiki-head .carve, .tiki-head .teeth { fill: none; stroke: #3d2212; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tiki-head .nose { fill: #5c3519; stroke: #3d2212; stroke-width: 3; stroke-linejoin: round; }
+.tiki-head .mouth { fill: #2a160a; }
+.tiki-head .eye { fill: #ffd23d; animation: tiki-eyes 3.4s steps(1) infinite; }
+.tiki-head .bowl { fill: #3d2212; }
+.tiki-head .flame { fill: #ff8a1f; stroke: #ffd23d; stroke-width: 2; transform-origin: 50px 40px; animation: tiki-flame 0.5s ease-in-out infinite alternate; }
+@keyframes tiki-bob { 50% { transform: translateY(-4px) rotate(-1.5deg); } }
+@keyframes tiki-flame { to { transform: scale(0.88, 1.12) skewX(4deg); } }
+@keyframes tiki-eyes { 94% { opacity: 0.15; } }
+.burn { position: fixed; right: 28px; bottom: 74px; z-index: 95; display: grid; gap: 2px; padding: 8px 14px; border-radius: 10px; font: 500 13px/1.3 'Saira', sans-serif; color: #fff4e0; background: rgba(42, 22, 10, 0.94); border: 1px solid #ff8a1f; box-shadow: 0 0 24px rgba(255, 138, 31, 0.35); pointer-events: none; }
+.burn .spent { font: 800 20px 'Saira Condensed', sans-serif; letter-spacing: 0.02em; color: #ffd23d; font-variant-numeric: tabular-nums; }
+.burn small { font-size: 11.5px; color: #e0b98c; }
+.burn.broke { border-color: #ff2d2d; }
+.burn.broke .spent { color: #ff6b5b; animation: caret 0.6s steps(1) infinite; }
+@media (max-width: 1100px) { .tiki { display: none; } }
+@media (max-width: 640px) { .burn { display: none; } }
+
+/* chickmagnet: my phone, ringing off the hook */
+.phone { position: fixed; right: 32px; bottom: 74px; z-index: 105; width: 236px; height: 430px; padding: 12px 14px 18px; border-radius: 30px; display: flex; flex-direction: column; color: #f3eefc; background: linear-gradient(170deg, #2a1d4d, #140d26 55%, #0b0716); border: 3px solid #3a2d5c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -10px rgba(0, 0, 0, 0.8); font-family: 'Saira', sans-serif; animation: phone-up 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.phone.ring { animation: phone-up 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both, phone-buzz 0.85s ease-in-out 0.45s infinite; }
+.phone.away { animation: phone-down 0.4s ease both; }
+.phone .bar { display: flex; justify-content: space-between; padding: 0 6px 10px; font-size: 12px; font-weight: 600; color: #a99cc9; }
+.phone .bar .sig { letter-spacing: -1px; font-size: 10px; }
+.phone .call { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; animation: tech-in 0.25s ease both; }
+.phone .state { margin-bottom: 18px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #3ce0e8; }
+.phone .av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 13px 'Saira Condensed', sans-serif; color: #140d26; background: #a99cc9; }
+.phone .av.big { width: 84px; height: 84px; margin-bottom: 10px; font-size: 30px; background: linear-gradient(135deg, #ff3d8b, #7b2ff7); color: #fff; }
+.phone.ring .av.big { animation: phone-pulse 1.2s ease-out infinite; }
+.phone .call b { font: 800 22px/1.1 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.02em; }
+.phone .call > small { font-size: 12.5px; color: #a99cc9; }
+.phone .pitch { margin: 18px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.35; background: rgba(255, 255, 255, 0.07); animation: tech-in 0.25s ease both; }
+.phone .actions { margin-top: auto; display: flex; gap: 46px; }
+.phone .actions button { width: 54px; height: 54px; border: 0; border-radius: 50%; font-size: 22px; color: #fff; cursor: pointer; transition: transform 0.15s; }
+.phone .actions button:hover { transform: scale(1.08); }
+.phone .actions .no { background: #ff2d4f; box-shadow: 0 0 18px rgba(255, 45, 79, 0.5); }
+.phone .actions .yes { background: #2fd17a; box-shadow: 0 0 18px rgba(47, 209, 122, 0.5); animation: wanted 0.85s steps(1) infinite; }
+.phone .missed { margin-top: 12px; font-size: 11px; color: #ff6b8b; }
+.phone .log { flex: 1; display: flex; flex-direction: column; gap: 10px; animation: tech-in 0.25s ease both; }
+.phone .log > b { font: 800 22px 'Saira Condensed', sans-serif; text-transform: uppercase; color: #ff3d8b; }
+.phone .log ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.phone .log li { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #ff8aa5; }
+.phone .log li small { display: block; font-size: 11px; font-weight: 400; color: #a99cc9; }
+.phone .log .foot { margin-top: auto; font-size: 11px; color: #3ce0e8; text-align: center; }
+@keyframes phone-up { from { opacity: 0; translate: 0 60px; } }
+@keyframes phone-down { to { opacity: 0; translate: 0 80px; } }
+@keyframes phone-buzz { 0%, 30%, 100% { rotate: 0deg; } 5%, 15%, 25% { rotate: -2.5deg; } 10%, 20% { rotate: 2.5deg; } }
+@keyframes phone-pulse { from { box-shadow: 0 0 0 0 rgba(255, 61, 139, 0.6); } to { box-shadow: 0 0 0 22px rgba(255, 61, 139, 0); } }
+@media (max-width: 640px) { .phone { right: 16px; bottom: 16px; scale: 0.85; transform-origin: bottom right; } }
+
+/* hotdog: SeeFood stamps on every image */
+.hotdog { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.hotdog .stamp { position: absolute; translate: -50% -50%; rotate: -12deg; padding: 6px 16px; border: 4px solid #ff2d2d; border-radius: 8px; font: 800 clamp(18px, 2.4vw, 30px) 'Saira Condensed', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; background: rgba(220, 20, 20, 0.85); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); animation: stamp 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.hotdog .seefood { position: absolute; left: 50%; bottom: 72px; translate: -50% 0; padding: 12px 20px; border-radius: 10px; font: 600 15px 'Saira', sans-serif; color: #fff; background: #d81b1b; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); white-space: nowrap; animation: tech-in 0.3s ease both; }
+.hotdog .seefood b { font-weight: 800; margin-right: 6px; }
+@keyframes stamp { from { opacity: 0; scale: 2.2; } }
+
+/* avatar x5: wanted level */
+.wanted { position: fixed; top: 18px; left: 50%; z-index: 100; translate: -50% 0; display: grid; justify-items: center; gap: 2px; padding: 10px 22px; border-radius: 12px; color: #fff; background: rgba(10, 6, 22, 0.94); border: 1px solid #ffd23d; font-family: 'Saira', sans-serif; animation: tech-in 0.3s ease both; }
+.wanted .stars { font-size: 30px; letter-spacing: 4px; color: #ffd23d; text-shadow: 0 0 12px rgba(255, 210, 61, 0.8); animation: wanted 0.5s steps(1) infinite; }
+.wanted b { font: 800 20px 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.06em; }
+.wanted small { font-size: 12.5px; color: #a99cc9; }
+@keyframes wanted { 50% { color: #fff; text-shadow: none; } }
+
+/* sudo hire nuwan: fake terminal */
+.sudo-term { position: fixed; left: 50%; top: 50%; z-index: 110; translate: -50% -50%; width: min(620px, 92vw); padding: 18px 20px; border-radius: 12px; font: 14.5px/1.7 ui-monospace, 'Cascadia Code', Consolas, monospace; color: #cfe8d0; background: rgba(6, 4, 14, 0.97); border: 1px solid rgba(60, 224, 232, 0.4); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7); }
+.sudo-term .cmd { color: #3ce0e8; }
+.sudo-term .ok { color: #3ee08f; font-weight: 700; }
+.sudo-term .caret { display: inline-block; width: 9px; height: 17px; background: #3ce0e8; animation: caret 1s steps(1) infinite; }
+.gta .hire.flash { animation: hire-flash 0.6s ease 3; }
+@keyframes hire-flash { 50% { box-shadow: 0 0 0 3px #3ce0e8, 0 0 30px rgba(60, 224, 232, 0.6); } }
+
+/* ? or /help: cheat list */
+.cheat-help { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; background: rgba(6, 4, 14, 0.6); backdrop-filter: blur(3px); }
+.cheat-help .box { width: min(460px, 92vw); padding: 22px 24px; border-radius: 14px; color: #f3eefc; background: rgba(20, 13, 38, 0.98); border: 1px solid rgba(255, 61, 139, 0.45); font-family: 'Saira', sans-serif; animation: tech-in 0.2s ease both; }
+.cheat-help h3 { margin: 0; font: 800 28px 'Saira Condensed', sans-serif; text-transform: uppercase; color: #ff3d8b; }
+.cheat-help p { margin: 2px 0 14px; font-size: 13px; color: #a99cc9; }
+.cheat-help ul { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.cheat-help li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.cheat-help code { font: 600 14px ui-monospace, Consolas, monospace; color: #3ce0e8; }
+.cheat-help li span { color: #d4cbe9; text-align: right; }
+.cheat-help button { width: 100%; padding: 10px; border: 1px solid var(--line, rgba(255, 255, 255, 0.13)); border-radius: 8px; color: #fff; background: rgba(255, 255, 255, 0.06); font: 600 13px 'Saira', sans-serif; cursor: pointer; }
+.cheat-help button:hover { background: rgba(255, 31, 122, 0.18); }
+
+/* motherload */
+.gta .tech small.cheat { color: #ffd23d; font-weight: 700; animation: wanted 0.4s steps(1) 4; }
+@media (max-width: 640px) { .cheat-line { display: none; } }
 .pp-toast b { font: 800 22px 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
 .pp-toast small { font-size: 13px; color: #a99cc9; }
 @keyframes pp-toast { 0% { opacity: 0; translate: -50% 12px; } 10%, 85% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; } }

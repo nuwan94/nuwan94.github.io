@@ -1,0 +1,55 @@
+// Shared state for the easter-egg cheats: toggles that last for the browser
+// session (piedpiper, gilfoyle, hooli, bachmanity) and short-lived ones (motherload).
+// Components read them with useCheat().
+import { useSyncExternalStore } from 'react';
+
+export type Flag = 'piedpiper' | 'gilfoyle' | 'hooli' | 'bachmanity' | 'motherload';
+const PERSIST: Flag[] = ['piedpiper', 'gilfoyle', 'hooli', 'bachmanity'];
+const key = (f: Flag) => `nuwan.cheat.${f}`;
+
+const state = new Map<Flag, boolean>();
+const listeners = new Set<() => void>();
+
+const read = (f: Flag) => {
+  if (!state.has(f)) {
+    let on = false;
+    try {
+      on = PERSIST.includes(f) && sessionStorage.getItem(key(f)) === 'on';
+    } catch {
+      // storage blocked: start off
+    }
+    state.set(f, on);
+  }
+  return state.get(f)!;
+};
+
+export const cheats = {
+  get: read,
+  set(f: Flag, on: boolean) {
+    // The colour modes replace each other rather than stacking.
+    if (on && PERSIST.includes(f)) PERSIST.filter((o) => o !== f && read(o)).forEach((o) => cheats.set(o, false));
+    state.set(f, on);
+    // Root classes let CSS restyle the whole site (html.piedpiper, html.hooli).
+    document.documentElement.classList.toggle(f, on);
+    if (PERSIST.includes(f)) {
+      try {
+        sessionStorage.setItem(key(f), on ? 'on' : 'off');
+      } catch {
+        // keep it in memory only
+      }
+    }
+    listeners.forEach((l) => l());
+  },
+  // Re-apply saved toggles after a reload.
+  restore() {
+    PERSIST.forEach((f) => document.documentElement.classList.toggle(f, read(f)));
+  },
+  subscribe(fn: () => void) {
+    listeners.add(fn);
+    return () => {
+      listeners.delete(fn);
+    };
+  },
+};
+
+export const useCheat = (f: Flag) => useSyncExternalStore(cheats.subscribe, () => cheats.get(f));

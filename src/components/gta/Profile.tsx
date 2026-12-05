@@ -3,6 +3,7 @@ import { GitHubIcon, LinkedInIcon } from '@/components/site/icons';
 import { ArtIcon } from './ui';
 import { useGoTo } from './nav';
 import { CvButton } from './CvButton';
+import { useModeText } from '@/lib/modes';
 
 const stats = [
   { value: '10+', label: 'Years building for the web' },
@@ -11,6 +12,7 @@ const stats = [
 ];
 
 export function Profile() {
+  const t = useModeText();
   const goTo = useGoTo();
   const city = art('city-bg');
 
@@ -24,11 +26,11 @@ export function Profile() {
           <div className="slant idcard glow-pink">
             <div className="in">
               <div>
-                <span className="kicker">Full-Stack Software Engineer</span>
+                <span className="kicker">{t('Full-Stack Software Engineer')}</span>
                 <h1>Nuwan Alawatta</h1>
               </div>
               <div className="pills">
-                <span className="pill live">Open to roles</span>
+                <span className="pill live">{t('Open to roles')}</span>
                 <span className="pill">5+ yrs · Java, Spring Boot, React</span>
               </div>
               <div className="stats">

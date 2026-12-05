@@ -6,6 +6,7 @@ import { sfx } from '@/lib/sfx';
 import { tabFor, tabs } from './nav';
 import { useUiFx } from './fx';
 import { MyClock } from './MyClock';
+import { useModeText } from '@/lib/modes';
 
 const SITE_TITLE = 'Nuwan Alawatta — Full-Stack Software Engineer';
 
@@ -18,6 +19,7 @@ export function MainMenu() {
   const tab = tabFor(pathname);
   const sound = useSyncExternalStore(sfx.subscribe, () => sfx.enabled);
   const screenRef = useRef<HTMLDivElement>(null);
+  const t = useModeText();
   const tabsRef = useRef<HTMLDivElement>(null);
   useUiFx();
 
@@ -118,7 +120,7 @@ export function MainMenu() {
             Sound {sound ? 'on' : 'off'}
             <kbd>M</kbd>
           </button>
-          <span className="copy">© 2026 Nuwan Alawatta</span>
+          <span className="copy">{t('© 2026 Nuwan Alawatta')}</span>
         </footer>
       </div>
     </div>
