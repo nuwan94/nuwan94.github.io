@@ -1,7 +1,8 @@
-import { useEffect, useState, type CSSProperties } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { areaSlug, skillGroups } from '@/data/profile';
-import { projects } from '@/data/projects';
+import { parentOf, projects, projectSlug, type Project } from '@/data/projects';
 import { lightChipLogos, TechIcon, techLabels, type TechIconName } from '@/components/site/tech-icons';
 import { sfx } from '@/lib/sfx';
 import { ArtIcon, ScreenHead } from './ui';
@@ -13,8 +14,81 @@ const iconFor = new Map(
   (Object.entries(techLabels) as [TechIconName, string][]).map(([name, label]) => [label.toLowerCase(), name]),
 );
 
-// How many projects on the Projects screen use a given technology.
-const projectCount = (name?: TechIconName) => (name ? projects.filter((p) => p.tech.includes(name)).length : 0);
+// Projects on the Projects screen that use a given technology.
+const projectsUsing = (name?: TechIconName) => (name ? projects.filter((p) => p.tech.includes(name)) : []);
+
+// Sub-projects open in the Work view, where they're listed.
+const projectHref = (p: Project) => `/projects/${projectSlug(p)}${p.parent ? '?type=work' : ''}`;
+
+// Popup listing the projects that use a skill. Portalled to the menu root and
+// placed with fixed coordinates, because the slanted panel clips its children.
+function SkillProjects({
+  label,
+  list,
+  anchor,
+  onClose,
+}: {
+  label: string;
+  list: Project[];
+  anchor: HTMLElement;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const r = anchor.getBoundingClientRect();
+  // Long lists go two columns wide, so the popup never needs to scroll.
+  const wide = list.length > 5 && window.innerWidth > 640;
+  const width = wide ? 540 : 290;
+  const height = 44 + Math.ceil(list.length / (wide ? 2 : 1)) * 48;
+  const below = r.bottom + 8 + height < window.innerHeight || r.top < height + 8;
+  const style: CSSProperties = {
+    width,
+    left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
+    ...(below ? { top: r.bottom + 8 } : { bottom: window.innerHeight - r.top + 8 }),
+  };
+
+  useEffect(() => {
+    const away = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node) && !anchor.contains(e.target as Node)) onClose();
+    };
+    // Esc closes the popup instead of leaving the screen.
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      onClose();
+      anchor.focus();
+    };
+    document.addEventListener('mousedown', away);
+    window.addEventListener('keydown', esc, true);
+    window.addEventListener('resize', onClose);
+    document.querySelector('.screen')?.addEventListener('scroll', onClose);
+    ref.current?.querySelector('a')?.focus();
+    return () => {
+      document.removeEventListener('mousedown', away);
+      window.removeEventListener('keydown', esc, true);
+      window.removeEventListener('resize', onClose);
+      document.querySelector('.screen')?.removeEventListener('scroll', onClose);
+    };
+  }, [anchor, onClose]);
+
+  return createPortal(
+    <div ref={ref} className={`tech-pop ${wide ? 'wide' : ''}`} style={style} role="dialog" aria-label={`Projects using ${label}`}>
+      <small>
+        {label} · {list.length} project{list.length > 1 ? 's' : ''}
+      </small>
+      <ul>
+        {list.map((p) => (
+          <li key={p.headline}>
+            <Link to={projectHref(p)}>
+              <b>{p.headline}</b>
+              <span>{p.parent ? `Sub-project · ${parentOf(p)?.headline}` : p.tag}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>,
+    document.querySelector('.gta') ?? document.body,
+  );
+}
 
 const initials = (label: string) =>
   label
@@ -34,10 +108,13 @@ export function Skills() {
     Math.max(0, skillGroups.findIndex((g) => areaSlug(g.title) === params.get('area'))),
   );
   const group = skillGroups[active];
+  const [open, setOpen] = useState<{ label: string; el: HTMLElement } | null>(null);
+  const close = useCallback(() => setOpen(null), []);
 
   const select = (i: number) => {
     const next = (i + skillGroups.length) % skillGroups.length;
     if (next !== active) sfx.play('select');
+    setOpen(null);
     setActive(next);
   };
 
@@ -49,6 +126,7 @@ export function Skills() {
       if (!step) return;
       e.preventDefault();
       sfx.play('select');
+      setOpen(null);
       setActive((a) => (a + step + skillGroups.length) % skillGroups.length);
     };
     window.addEventListener('keydown', onKey);
@@ -107,9 +185,30 @@ export function Skills() {
             <ul className="tech-grid">
               {group.tags.map((label, i) => {
                 const icon = iconFor.get(label.toLowerCase());
-                const used = projectCount(icon);
+                const list = projectsUsing(icon);
+                const used = list.length;
+                const isOpen = open?.label === label;
                 return (
-                  <li key={label} className="tech" style={{ '--i': i } as CSSProperties}>
+                  <li
+                    key={label}
+                    className={`tech ${used ? 'has-projects' : ''} ${isOpen ? 'open' : ''}`}
+                    style={{ '--i': i } as CSSProperties}
+                  >
+                    {used > 0 && (
+                      <button
+                        className="tech-hit"
+                        aria-label={`${label}: show ${used} project${used > 1 ? 's' : ''}`}
+                        aria-expanded={isOpen}
+                        aria-haspopup="dialog"
+                        onClick={(e) => {
+                          const el = e.currentTarget;
+                          setOpen((o) => (o?.label === label ? null : { label, el }));
+                        }}
+                      />
+                    )}
+                    {isOpen && open && (
+                      <SkillProjects label={label} list={list} anchor={open.el} onClose={close} />
+                    )}
                     <span className={`logo ${icon && lightChipLogos.has(icon) ? 'light' : ''}`}>
                       {icon ? <TechIcon name={icon} size={30} /> : <span className="mono">{initials(label)}</span>}
                     </span>

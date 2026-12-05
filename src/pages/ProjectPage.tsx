@@ -1,8 +1,17 @@
 import { Fragment, useEffect, useState, type SyntheticEvent } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ScreenHead } from '@/components/gta/ui';
 import { lightChipLogos, TechIcon, techLabels } from '@/components/site/tech-icons';
-import { projects, projectSlug, linkLabel } from '@/data/projects';
+import {
+  categories,
+  categoryLabel,
+  linkLabel,
+  parentOf,
+  projectList,
+  projects as allProjects,
+  projectSlug,
+  subProjects,
+} from '@/data/projects';
 import { caseStudies } from '@/data/caseStudies';
 import { areaFor, areaSlug } from '@/data/profile';
 import { sfx } from '@/lib/sfx';
@@ -18,21 +27,38 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export function ProjectPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  // Opened from a filtered Projects view (?type=work): browse within it.
+  const [params] = useSearchParams();
+  const type = categories.find((c) => c.id === params.get('type'))?.id;
+  const projects = projectList(type);
+  const query = type ? `?type=${type}` : '';
+  const href = (q: (typeof allProjects)[number]) => `/projects/${projectSlug(q)}${query}`;
   const index = projects.findIndex((p) => projectSlug(p) === slug);
   const p = projects[index];
   const study = (slug && caseStudies[slug]) || {};
   const [section, setSection] = useState(0);
+  const self = p ?? allProjects.find((q) => projectSlug(q) === slug);
+  const subs = self ? subProjects(self) : [];
+  const parent = self && parentOf(self);
 
   // Wraps around, so every page has a previous and a next.
   const prev = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
 
+  // Only the sections this project has content for; count shows as a badge.
   const sections = [
-    { id: 'overview', label: 'Overview', count: 0 },
-    { id: 'built', label: 'What I built', count: study.built?.length ?? 0 },
-    { id: 'highlights', label: 'Highlights', count: study.highlights?.length ?? 0 },
-    { id: 'outcome', label: 'Outcome', count: study.outcome?.length ?? 0 },
-  ].filter((s) => s.id === 'overview' || s.count > 0);
+    { id: 'overview', label: 'Overview', count: 0, show: true },
+    { id: 'built', label: 'What I built', count: study.built?.length ?? 0, show: !!study.built?.length },
+    {
+      id: 'subprojects',
+      label: 'Sub-projects',
+      count: subs.length,
+      show: subs.length > 0,
+    },
+    { id: 'highlights', label: 'Highlights', count: study.highlights?.length ?? 0, show: !!study.highlights?.length },
+    { id: 'outcome', label: 'Outcome', count: study.outcome?.length ?? 0, show: !!study.outcome?.length },
+    { id: 'architecture', label: 'Architecture', count: 0, show: !!study.architecture },
+  ].filter((s) => s.show);
   const current = sections[Math.min(section, sections.length - 1)];
 
   useEffect(() => {
@@ -53,7 +79,7 @@ export function ProjectPage() {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
         sfx.play('whoosh');
-        navigate(`/projects/${projectSlug(e.key === 'ArrowLeft' ? prev : next)}`);
+        navigate(`/projects/${projectSlug(e.key === 'ArrowLeft' ? prev : next)}${query}`);
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         e.preventDefault();
         sfx.play('select');
@@ -63,9 +89,11 @@ export function ProjectPage() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [p, prev, next, navigate, sections.length]);
+  }, [p, prev, next, navigate, sections.length, query]);
 
-  if (!p) return <Navigate to="/projects" replace />;
+  // Sub-projects only appear in the Work view, so browse them from there.
+  if (!p && parent) return <Navigate to={`/projects/${slug}?type=work`} replace />;
+  if (!p) return <Navigate to={`/projects${query}`} replace />;
 
   const pick = (i: number) => {
     if (i !== section) sfx.play('select');
@@ -76,8 +104,8 @@ export function ProjectPage() {
     <>
       <ScreenHead
         kicker={
-          <Link className="back" to="/projects">
-            ← All projects
+          <Link className="back" to={`/projects${query}`}>
+            ← {type ? `${categoryLabel(type).replace(/ projects$/i, '')} projects` : 'All projects'}
           </Link>
         }
         title="Case study"
@@ -86,7 +114,7 @@ export function ProjectPage() {
             {projects.map((q, i) => (
               <Link
                 key={q.headline}
-                to={`/projects/${projectSlug(q)}`}
+                to={href(q)}
                 className={i === index ? 'on' : ''}
                 aria-label={q.headline}
                 aria-current={i === index ? 'page' : undefined}
@@ -101,7 +129,7 @@ export function ProjectPage() {
       />
       <div className="body">
         <div className="pp-top">
-          <div className="pp-media">
+          <div className={`pp-media ${p.youtube || p.video || p.image ? '' : 'ready empty'}`}>
             {p.youtube ? (
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${p.youtube}`}
@@ -117,18 +145,31 @@ export function ProjectPage() {
             ) : (
               p.image && <img src={p.image} alt={`${p.headline} preview`} onLoad={ready} />
             )}
+            {!p.youtube && !p.video && !p.image && <span className="ph">{p.headline}</span>}
           </div>
 
           <aside className="slant pp-brief glow-pink">
             <div className="in">
               <div>
-                <span className="tag">{p.tag}</span>
+                <span className="tag">
+                  {p.tag}
+                  {!p.tag.toLowerCase().startsWith(categoryLabel(p.category).toLowerCase().slice(0, 4)) && (
+                    <em className="cat">{categoryLabel(p.category)}</em>
+                  )}
+                </span>
                 <h1>{p.headline}</h1>
               </div>
-              <div className="pp-stat">
-                <b>{p.stat}</b>
-                <small>{p.statLabel}</small>
-              </div>
+              {p.stat && (
+                <div className="pp-stat">
+                  <b>{p.stat}</b>
+                  <small>{p.statLabel}</small>
+                </div>
+              )}
+              {parent && (
+                <Link className="pp-parent" to={`/projects/${projectSlug(parent)}?type=work`}>
+                  Part of <b>{parent.headline}</b> →
+                </Link>
+              )}
               {(study.role || study.period) && (
                 <dl className="pp-facts">
                   {study.role && (
@@ -209,7 +250,13 @@ export function ProjectPage() {
             </p>
           </div>
 
-          <div key={current.id} id="pp-panel" role="tabpanel" aria-labelledby={`pp-tab-${current.id}`} className="slant pp-panel">
+          <div
+            key={current.id}
+            id="pp-panel"
+            role="tabpanel"
+            aria-labelledby={`pp-tab-${current.id}`}
+            className="slant pp-panel"
+          >
             <div className="in">
               <h2 className="pp-label">{current.label}</h2>
               {current.id === 'overview' && (
@@ -223,15 +270,63 @@ export function ProjectPage() {
                   )}
                 </>
               )}
-              {current.id !== 'overview' && (
+              {current.id === 'subprojects' && (
+                <ol className="pp-subs">
+                  {subs.map((sp, i) => (
+                    <li key={sp.headline} style={{ animationDelay: `${0.05 + i * 0.06}s` }}>
+                      <span className="idx">{pad(i + 1)}</span>
+                      <div>
+                        <h3>
+                          <Link to={`/projects/${projectSlug(sp)}?type=work`}>{sp.headline} →</Link>
+                        </h3>
+                        <p>{sp.description}</p>
+                        <ul className="pp-tech">
+                          {sp.tech.map((name) => (
+                            <li key={name}>
+                              <span>
+                                <span className={`logo ${lightChipLogos.has(name) ? 'light' : ''}`}>
+                                  <TechIcon name={name} size={18} />
+                                </span>
+                                {techLabels[name]}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {current.id === 'architecture' && study.architecture && (
+                <figure className="pp-arch" aria-label={`${p.headline} architecture`}>
+                  <figcaption className="pp-label">Architecture</figcaption>
+                  {study.architecture.map((layer, i) => (
+                    <Fragment key={layer.label}>
+                      {i > 0 && <span className="arrow" aria-hidden="true" />}
+                      <div className="layer">
+                        <small>{layer.label}</small>
+                        <div className="nodes">
+                          {layer.nodes.map((n) => (
+                            <span key={n}>{n}</span>
+                          ))}
+                        </div>
+                      </div>
+                    </Fragment>
+                  ))}
+                </figure>
+              )}
+              {!['overview', 'architecture', 'subprojects'].includes(current.id) && (
                 <ul className="pp-points">
-                  {(current.id === 'built' ? study.built : current.id === 'highlights' ? study.highlights : study.outcome)?.map(
-                    (t, i) => (
-                      <li key={t} style={{ animationDelay: `${0.05 + i * 0.05}s` }}>
-                        {rich(t)}
-                      </li>
-                    ),
-                  )}
+                  {(current.id === 'built'
+                    ? study.built
+                    : current.id === 'highlights'
+                      ? study.highlights
+                      : study.outcome
+                  )?.map((t, i) => (
+                    <li key={t} style={{ animationDelay: `${0.05 + i * 0.05}s` }}>
+                      {rich(t)}
+                    </li>
+                  ))}
                 </ul>
               )}
             </div>
@@ -239,7 +334,7 @@ export function ProjectPage() {
         </div>
 
         <nav className="pp-nav" aria-label="More projects">
-          <Link className="slant both next-save prev" to={`/projects/${projectSlug(prev)}`}>
+          <Link className="slant both next-save prev" to={href(prev)}>
             <div className="in">
               <b className="pink">←</b>
               <span>
@@ -248,7 +343,7 @@ export function ProjectPage() {
               </span>
             </div>
           </Link>
-          <Link className="slant next-save" to={`/projects/${projectSlug(next)}`}>
+          <Link className="slant next-save" to={href(next)}>
             <div className="in">
               <span>
                 <small>Next project</small>

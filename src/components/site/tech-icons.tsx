@@ -12,6 +12,11 @@ const devicon = (slug: string) => `${DEVICON_CDN}/${slug}.svg`;
 // Simple Icons ships flat black by default; pass a hex to recolor server-side
 // (brand color when it reads on a dark card, white for black/white marks).
 const simpleIcon = (slug: string, hex: string) => `${SIMPLE_ICONS_CDN}/${slug}/${hex}`;
+// A lettered badge for tools neither CDN has a logo for (e.g. IBM MQ).
+const badge = (text: string, hex: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#${hex}"/><text x="16" y="21.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#fff">${text}</text></svg>`,
+  )}`;
 
 export const techIcons = {
   // Languages, frameworks & infra — devicon
@@ -39,9 +44,12 @@ export const techIcons = {
   terraform: devicon('terraform/terraform-original'),
   githubActions: devicon('githubactions/githubactions-original'),
   jenkins: devicon('jenkins/jenkins-original'),
+  github: devicon('github/github-original'),
   git: devicon('git/git-original'),
   datadog: devicon('datadog/datadog-original'),
   oracle: devicon('oracle/oracle-original'),
+  plsql: devicon('oracle/oracle-original'),
+  ibmmq: badge('MQ', '0f62fe'),
   kotlin: devicon('kotlin/kotlin-original'),
   angular: devicon('angular/angular-original'),
   kubernetes: devicon('kubernetes/kubernetes-plain'),
@@ -55,7 +63,15 @@ export const techIcons = {
   antdesign: devicon('antdesign/antdesign-original'),
   socketio: devicon('socketio/socketio-original'),
   python: devicon('python/python-original'),
+  jupyter: devicon('jupyter/jupyter-original'),
+  sonarqube: devicon('sonarqube/sonarqube-original'),
+  googlecloud: devicon('googlecloud/googlecloud-original'),
   vite: devicon('vitejs/vitejs-original'),
+  android: devicon('android/android-original'),
+  unity: devicon('unity/unity-original'),
+  csharp: devicon('csharp/csharp-original'),
+  angularjs: devicon('angularjs/angularjs-original'),
+  materializecss: devicon('materializecss/materializecss-original'),
 
   // Charting — Simple Icons
   chartjs: simpleIcon('chartdotjs', 'FF6384'),
@@ -74,6 +90,8 @@ export type TechIconName = keyof typeof techIcons;
 // Dark logos that disappear on the dark theme; shown on a light chip instead.
 export const lightChipLogos = new Set<TechIconName>([
   'nextjs',
+  'sonarqube',
+  'github',
   'apacheKafka',
   'kafka',
   'express',
@@ -82,6 +100,8 @@ export const lightChipLogos = new Set<TechIconName>([
   'vercel',
   'aws',
   'oracle',
+  'plsql',
+  'unity',
 ]);
 
 // Human-readable label per icon — used for tooltips/aria-labels anywhere a
@@ -111,9 +131,12 @@ export const techLabels: Record<TechIconName, string> = {
   terraform: 'Terraform',
   githubActions: 'GitHub Actions',
   jenkins: 'Jenkins',
+  github: 'GitHub Packages',
   git: 'Git',
   datadog: 'DataDog',
   oracle: 'Oracle',
+  plsql: 'PL/SQL',
+  ibmmq: 'IBM MQ',
   kotlin: 'Kotlin',
   angular: 'Angular',
   kubernetes: 'Kubernetes',
@@ -127,7 +150,15 @@ export const techLabels: Record<TechIconName, string> = {
   antdesign: 'Ant Design',
   socketio: 'Socket.IO',
   python: 'Python',
+  jupyter: 'Jupyter',
+  sonarqube: 'SonarQube',
+  googlecloud: 'Google Cloud',
   vite: 'Vite',
+  android: 'Android',
+  unity: 'Unity',
+  csharp: 'C#',
+  angularjs: 'AngularJS',
+  materializecss: 'Materialize',
   chartjs: 'Chart.js',
   claude: 'Claude',
   cursor: 'Cursor',

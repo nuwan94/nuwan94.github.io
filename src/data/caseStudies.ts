@@ -13,6 +13,8 @@ export type CaseStudy = {
   built?: string[];
   highlights?: string[];
   outcome?: string[];
+  // Layered architecture, shown as its own section.
+  architecture?: { label: string; nodes: string[] }[];
 };
 
 export const caseStudies: Record<string, CaseStudy> = {
@@ -57,6 +59,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   'swms-core-ui': {
     role: 'Senior Software Engineer',
+    period: '2022 – 2024',
     overview:
       'Teams building the warehouse management front ends kept rebuilding the same tables, filters and forms. SWMS Core UI is a shared React library that wraps Ant Design with a custom theme, so every screen looks and behaves the same and new screens take a fraction of the time.',
     built: [
@@ -169,5 +172,146 @@ export const caseStudies: Record<string, CaseStudy> = {
       'A clear answer on what you owe or get back',
     ],
     highlights: ['**Private by design:** figures are saved in your browser only and nothing is uploaded'],
+  },
+  'qr-registration-system': {
+    period: 'RealHack 2018',
+    overview:
+      'RealHack 2018 needed a fast way to register around 60 participants and hand out lunch, dinner and breakfast without anyone being missed or served twice. This system turns every badge into a QR code: organisers scan it with a phone, and a big screen at the venue greets the participant and shows live totals.',
+    built: [
+      '**Android scanner app** (Java, ZXing): pick a mode (Check, Register, Lunch, Dinner or Breakfast), scan a badge, and the result goes straight to the server. The server address is set in the app, so it works on any local network',
+      '**Real-time server** (Node.js, Express, Socket.IO, MySQL): validates the badge ID, records the check-in and pushes the result to every screen instantly',
+      "**Venue display:** a welcome card with the participant's photo, team and university, plus their T-shirt size, food preference, a star for team leaders and icons for meals already taken. Scans queue up and play one by one with sounds, and invalid QR codes flash an error",
+      '**Live counters** for registrations, lunch, dinner and breakfast against the total',
+      '**Admin dashboard** (PHP): edit teams and members, fix any check-in by hand, see T-shirt size and food preference totals, read the activity log, and reset for a new event',
+    ],
+    highlights: [
+      '**Rules on the server:** no meal before registration, no second registration and no second meal; every refusal is logged',
+      '**Badge IDs encode the team and member** (team 1 to 15, member 1 to 4), so a fake or mistyped QR is rejected before it reaches the database',
+      '**One event stream for every device:** phones send scans over Socket.IO and every display updates at the same moment',
+    ],
+  },
+  'faculty-information-system': {
+    period: '2018 · University of Kelaniya',
+    overview:
+      'Faculty Information System is a student management system for a university faculty, built for the SENG 21253 course module of the BSc (Hons) in Software Engineering at the University of Kelaniya. It has two sides: a portal where students see their own records, and an admin area where staff keep those records up to date.',
+    built: [
+      '**Student portal:** sign in with a student number to see your profile, results by semester, the course syllabus and a help page of FAQs',
+      '**Results with GPA:** each semester shows its subjects, credits and grades, with a semester GPA and a cumulative GPA',
+      '**Syllabus search:** find subjects and their course content within your course',
+      '**Staff admin area:** a dashboard with totals, and screens to add, change and delete courses, subjects, students and FAQs',
+      '**Student records:** student number, course, academic year, Z-score, contact details and university email',
+    ],
+    highlights: [
+      '**GPA worked out from the data:** grades are weighted by subject credits, per semester and overall',
+      '**Ajax** loads results and subject searches without reloading the page',
+      '**Separate student and staff sign-ins**, with a session check on every protected page',
+      'PHP and MySQL, with jQuery and Font Awesome on the front end',
+    ],
+  },
+  praimfaya: {
+    period: '2021 · University project',
+    overview:
+      'Praimfaya is a single-player adventure game for PC, built in the Unity game engine as a university project. It is an unofficial, fan-made game based on "The 100" TV show and book series. The video shows gameplay from the first version.',
+    built: [
+      'A playable first version of a single-player adventure, shown in the gameplay video',
+      'A cinematic main menu with Continue, New Game, Campaign, Settings and Exit',
+      'Keyboard shortcuts shown on screen for moving between menu pages',
+    ],
+  },
+  gringotts: {
+    period: 'Oct 2026 – ongoing',
+    overview:
+      'Gringotts Wizarding Bank is an ongoing learning project for fintech microservice patterns: a wizard bank built the way a real bank would build it. Wizarding money is non-decimal (29 Knuts to a Sickle, 17 Sickles to a Galleon), which makes it a good test of careful money handling. The plan covers customers and KYC, accounts, a double-entry ledger, transfers, currency exchange, vaults, fraud detection and notifications, each as its own service.',
+    roleNote:
+      'Phase 0 (foundations) is done: shared libraries, local infrastructure and CI. The services arrive phase by phase, starting with the wizard registry.',
+    built: [
+      '**Money type:** exact Galleon, Sickle, Knut and GBP arithmetic, stored as whole minor units and never floating point',
+      '**Shared web layer:** correlation IDs and RFC 9457 problem+json errors, auto-configured for every service',
+      '**Transactional outbox** writer with its Flyway migration, ready for Debezium to stream events to Kafka',
+      '**Test kit:** Testcontainers definitions and ArchUnit rules that enforce a hexagonal layout in every service',
+      '**Local platform** in Docker Compose: PostgreSQL 17 (a database per service), Kafka 4 with Schema Registry, Debezium, Redis, Keycloak, Mailpit and the Grafana observability stack',
+      '**Gradle monorepo** with convention plugins and a version catalog, CI on GitHub Actions, and Conventional Commits enforced by a hook',
+    ],
+    highlights: [
+      '**Double-entry, append-only ledger** as the only source of truth for balances; corrections are reversing entries, never updates',
+      '**No distributed transactions:** transfers run as sagas with explicit compensation, and every write takes an Idempotency-Key',
+      '**Events through a transactional outbox** and Debezium CDC, so a database write and its event can never disagree',
+      '**Database per service** and contract-first OpenAPI APIs',
+      'Each choice is recorded as an Architecture Decision Record in the repo',
+    ],
+    architecture: [
+      { label: 'Edge', nodes: ['API gateway', 'Keycloak (OIDC)'] },
+      { label: 'Services', nodes: ['Wizard registry', 'Accounts', 'Ledger', 'Transfers', 'Exchange', 'Vaults'] },
+      { label: 'Events', nodes: ['Outbox → Debezium → Kafka'] },
+      { label: 'Consumers', nodes: ['Fraud detection', 'Notifications'] },
+    ],
+  },
+  devrate: {
+    role: 'Final-year research, supervised by Eng. Tiroshan Madhushanka',
+    period: 'Sep 2020 – 2021 · University of Kelaniya',
+    overview:
+      'Picking the right developer for a task usually comes down to who people remember, not evidence. My research, "Recommend Developers based on Experience", asked whether the quality of the code a developer has committed can drive those recommendations. It grew out of a problem I met during my internship, scaled up to a final-year research project.',
+    roleNote:
+      'I wrote the literature review, set up the cloud environment and built the data collection tool. The recommendation model itself, planned with collaborative filtering and matrix factorisation in TensorFlow, did not get past the planning stage.',
+    built: [
+      '**Literature review of 25 papers** on developer recommendation, developer expertise and code quality (including the SQALE technical-debt method)',
+      '**QUAL Check, a data generation tool** in Python and Jupyter: takes a repository’s commit history, checks out every commit in order and runs a SonarQube scan on each, so quality metrics can be traced back to the developer who made the change',
+      '**Commit dates replayed:** the machine clock is set to each commit’s date before scanning, so SonarQube’s history lines up with the real project timeline',
+      '**Cloud setup on Google Cloud:** a SonarQube VM, a utility VM running the tool and a BigQuery dataset for the results',
+      'A long-running job with progress and time estimates, which can stop and resume at any commit',
+    ],
+    highlights: [
+      'One test run scored **728 commits** of an open-source project (a year of history on its main branch), skipping dependency-bump commits',
+      'Thesis written in LaTeX on Overleaf, organised chapter by chapter',
+    ],
+    architecture: [
+      { label: 'Source', nodes: ['Git repository', 'Commit list'] },
+      { label: 'Analysis', nodes: ['QUAL Check (Python)', 'SonarQube scanner'] },
+      { label: 'Storage', nodes: ['SonarQube server', 'BigQuery'] },
+      { label: 'Planned', nodes: ['Recommendation model (TensorFlow)'] },
+    ],
+  },
+  'se-gpa-calculator': {
+    role: 'Designed and built end to end',
+    period: '2018 · First year at university',
+    overview:
+      'A simple GPA calculator for the BSc (Hons) in Software Engineering at the University of Kelaniya, built in my first year with what I knew at the time. Students pick their grades and see their GPA and degree class straight away, instead of working it out by hand.',
+    built: [
+      '**Every subject in the degree**, grouped by year and semester, with a grade picker for each',
+      '**GPA per semester, per year and overall**, recalculated as soon as a grade changes',
+      '**Degree class guidance:** tells you whether you are on track for a First Class, Second Upper, Second Lower or a General Degree',
+      '**Credits table** and a breakdown of results and credits across grades',
+      '**Saves in the browser**, with download and upload of your results as a file, and a reset',
+    ],
+    highlights: [
+      "**Credits read from the course code:** the last digit of a code like SENG 11213 is the subject's credit value, so adding a subject is one line",
+      '**Reusable by design:** another course can fork the repo, edit one file of subjects and publish its own calculator on GitHub Pages',
+      'AngularJS and Materialize CSS, fully static with no backend',
+    ],
+    outcome: [
+      'Still live at gpa.nuwan.dev',
+      '14 stars and 12 forks on GitHub',
+    ],
+  },
+  'interview-notebook': {
+    role: 'Designed and built end to end',
+    period: 'Nov 2026 – ongoing',
+    overview:
+      'Interview Notebook is a static site of interview prep notes, styled like a ruled notebook. Each lesson covers one topic, from Java collections and concurrency to Spring, microservices, Kubernetes, AWS and security, and explains it with animations you can replay, plain-English tooltips and interview questions with sample answers.',
+    built: [
+      '**110 lessons** in a nested topic tree, written in Markdown with tables, code, sticky-note callouts and Mermaid diagrams',
+      '**170+ animated labs** that step through how a system works, with play, pause, step, scrub and speed controls',
+      '**2,000+ interview questions** with sample answers, filterable by level: basic, intermediate, deep and coding',
+      '**Glossary tooltips:** 1,600+ terms, so every non-obvious word explains itself on hover, focus or tap',
+      '**Search** across lessons, questions and terms (/ or Ctrl+K), and a quiz per lesson',
+      '**Share links** for every lesson, section, question and glossary term',
+    ],
+    highlights: [
+      '**A real HashMap simulation:** hashing, bucket index, chaining, treeify and resize, recorded frame by frame and replayed',
+      '**Read aloud** with the browser speech API, highlighting each word as it is spoken and scrolling along',
+      '**Accessible by default:** resizable text that scales the ruled lines too, keyboard shortcuts, visible focus and no autoplay under reduced motion',
+      '**Adding a lesson is one Markdown file;** cross-links to lessons not written yet show as "coming soon" instead of breaking',
+      'Hash routing so deep links work on GitHub Pages, deployed by GitHub Actions on every push',
+    ],
   },
 };
