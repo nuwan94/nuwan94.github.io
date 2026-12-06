@@ -145,6 +145,31 @@ const list: Project[] = [
     link: 'https://thalkotevillas.com',
   },
   {
+    category: 'client',
+    stat: 'Freelance',
+    statLabel: 'Jan – Apr 2021',
+    tag: 'Local client, Sri Lanka',
+    headline: 'EPES',
+    started: '2021-01',
+    description:
+      'Employee Performance Evaluation System, built as a freelance PHP developer for a local client. A role-based web app where HR, department heads and team members run evaluations and self-evaluations, compare performance, manage vacancies, interviews and resignations, and keep in touch through announcements, a shared calendar and chat. Evaluations and reports export to PDF.',
+    tech: ['php', 'mysql', 'javascript', 'html5', 'css3', 'chartjs'],
+    from: 'from-cosmic-blue/22 to-cosmic-purple/16',
+    link: 'https://github.com/nuwan94/employee-performance-evaluation-system',
+  },
+  {
+    category: 'client',
+    stat: 'Freelance',
+    statLabel: 'Feb – Apr 2021',
+    tag: 'Local client, Sri Lanka',
+    headline: 'TMS',
+    started: '2021-02',
+    description:
+      'Talent Management System, built as a freelance PHP developer for a local client. An online learning platform for soft-skills courses (communication, attitude, manners and personality) with student, lecturer and admin roles. Lecturers author courses from rich text, photo, PDF, video and quiz lessons and submit them for approval; students enroll, pay through PayHere and earn certificates, belts and badges; admins review courses and payments and run income, profit and progress reports.',
+    tech: ['php', 'mysql', 'javascript', 'html5', 'css3'],
+    from: 'from-cosmic-purple/22 to-cosmic-blue/16',
+  },
+  {
     category: 'side',
     stat: 'Open Source',
     statLabel: 'Personal project',

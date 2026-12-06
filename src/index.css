@@ -146,3 +146,19 @@
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Images and videos are artwork, not content to grab: no dragging, no selection highlight. */
+img,
+video,
+svg {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The page itself scrolls on small screens: keep its scrollbar in the site's colours. */
+html {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 61, 139, 0.6) #120c22;
+}

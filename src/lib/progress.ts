@@ -2,6 +2,7 @@
 // they were typed (for the collectibles counter in the ? list), screens and case studies visited (for
 // "Mission passed"), and which one-off banners have already been shown.
 import { useSyncExternalStore } from 'react';
+import { track } from './track';
 
 const KEY = 'nuwan.progress';
 type Saved = { found: string[]; names: Record<string, string>; visited: string[]; shown: string[] };
@@ -36,7 +37,12 @@ function add(list: 'found' | 'visited' | 'shown', item: string, extra?: Partial<
 
 export const progress = {
   // id is the cheat's fingerprint; name is how it was typed, for the ? list.
-  find: (id: string, name: string) => add('found', id, { names: { ...state.names, [id]: name } }),
+  find: (id: string, name: string) => {
+    const isNew = add('found', id, { names: { ...state.names, [id]: name } });
+    // Only the fingerprint is sent, never the code as typed.
+    if (isNew) track('cheat-found', { id, total: String(state.found.length) });
+    return isNew;
+  },
   visit: (path: string) => add('visited', path),
   // Marks a one-off banner as shown; true the first time only.
   once: (flag: string) => add('shown', flag),
