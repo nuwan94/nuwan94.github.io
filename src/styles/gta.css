@@ -1080,3 +1080,30 @@ body {
   .gta .rc-projects a { background: #f6f4fb; border-color: #ddd; }
   .gta .rc-projects em { color: #c2185b; }
 }
+
+/* ---------- radio ---------- */
+.gta .radio { position: relative; }
+.gta .radio-btn { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; color: var(--soft); border: 1px solid var(--line); transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.gta .radio-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+.gta .radio-btn.on { color: #fff; border-color: rgba(60, 224, 232, 0.6); background: rgba(60, 224, 232, 0.12); }
+.gta .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.gta .eq i { width: 3px; height: 100%; border-radius: 1px; background: var(--cyan); transform-origin: bottom; animation: eq-bar 0.9s ease-in-out infinite; }
+.gta .eq i:nth-child(2) { animation-delay: -0.3s; animation-duration: 0.7s; }
+.gta .eq i:nth-child(3) { animation-delay: -0.6s; animation-duration: 1.1s; }
+.gta .radio-pop { position: absolute; left: 0; bottom: calc(100% + 12px); z-index: 60; width: 340px; padding: 18px 18px 14px; display: grid; gap: 12px; justify-items: center; text-align: center; border-radius: 18px; border: 1px solid var(--line); background: rgba(24, 17, 46, 0.96); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); color: var(--text); }
+.gta .rwheel { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 14px 8px 8px; }
+.gta .rslot { display: grid; place-items: center; border-radius: 999px; opacity: 0.55; transform: scale(0.62); transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.2s, filter 0.2s; filter: saturate(0.6); }
+.gta .rslot:hover { opacity: 0.85; }
+.gta .rslot.cur { opacity: 1; transform: scale(1.18); filter: none; }
+.gta .rslot.cur .rlogo { filter: drop-shadow(0 0 14px rgba(60, 224, 232, 0.8)); }
+.gta .rlogo.off { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: #241a3d; border: 2.5px solid var(--soft); color: var(--soft); }
+.gta .rlogo { flex: none; filter: drop-shadow(0 0 8px rgba(123, 47, 247, 0.5)); }
+.gta .radio-now { display: grid; gap: 2px; }
+.gta .radio-now b { font: 800 26px/1.05 'Saira Condensed', sans-serif; text-transform: uppercase; }
+.gta .radio-now span { font-size: 13px; color: var(--cyan); letter-spacing: 0.12em; text-transform: uppercase; }
+@media (max-width: 700px) {
+  .gta .radio { position: static; }
+  .gta .radio-pop { position: fixed; left: 12px; right: 12px; bottom: 64px; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .gta .eq i { animation: none; transform: scaleY(0.6); } }
+@keyframes eq-bar { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
