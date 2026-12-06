@@ -549,7 +549,7 @@ body {
     .tabs { flex: 1; }
     .hero-body { grid-template-columns: 1fr; }
     .right { order: -1; height: 400px; }
-    .left { padding: 24px; }
+    .left { padding: 0 24px 24px; justify-content: flex-start; margin-top: -52px; }
     .saves { grid-template-columns: 1fr 1fr; }
     .family { grid-template-columns: 1fr; }
     .recs-grid { grid-template-columns: 1fr; }
@@ -585,7 +585,7 @@ body {
     .tech b { font-size: 13px; }
     .panel-head .ico { --i: 64px; }
     .right { height: 340px; }
-    .left { padding: 16px; }
+    .left { padding: 0 16px 16px; margin-top: -44px; }
     .mission .in { grid-template-columns: 1fr; gap: 8px; padding-right: 36px; }
     .status { text-align: left; }
     .next { padding: 24px 18px; }

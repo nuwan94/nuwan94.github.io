@@ -5,6 +5,12 @@ import './index.css'
 import './styles/gta.css'
 import App from './App.tsx'
 import { boot } from './lib/boot'
+import { trackClicks } from './lib/track'
+
+// Belt and braces for browsers that ignore -webkit-user-drag.
+document.addEventListener('dragstart', (e) => {
+  if ((e.target as HTMLElement).closest?.('img, video, svg, a')) e.preventDefault();
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -14,4 +20,5 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
+trackClicks()
 void boot()
