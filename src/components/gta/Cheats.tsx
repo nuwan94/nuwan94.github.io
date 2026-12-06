@@ -478,7 +478,7 @@ export function Cheats() {
       )}
       {overlay}
       {banner && (
-        <div key={`banner-${banner.id}`} className="mission" role="status">
+        <div key={`banner-${banner.id}`} className="mission-banner" role="status">
           <b>{banner.title}</b>
           <span>{banner.sub}</span>
           <small>{banner.note}</small>
