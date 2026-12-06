@@ -5,12 +5,14 @@ import { Contact, Education, Experience, Projects } from '@/components/gta/Secti
 import { Skills } from '@/components/gta/Skills';
 import { Cheats } from '@/components/gta/Cheats';
 import { Achievements } from '@/components/gta/Achievements';
+import { Recruiter } from '@/pages/Recruiter';
 import { ProjectPage } from '@/pages/ProjectPage';
 
 function App() {
   return (
     <div className="gta">
       <Routes>
+        <Route path="recruiter" element={<Recruiter />} />
         <Route element={<MainMenu />}>
           <Route index element={<Profile />} />
           <Route path="skills" element={<Skills />} />

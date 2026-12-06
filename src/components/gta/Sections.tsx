@@ -26,17 +26,10 @@ import {
   type Project,
   type ProjectCategory,
 } from '@/data/projects';
-import { lightChipLogos, TechIcon, techLabels, type TechIconName } from '@/components/site/tech-icons';
+import { lightChipLogos, TechIcon, techLabels } from '@/components/site/tech-icons';
 
-const hireFacts: [string, string][] = [
-  ['Looking for', 'Software Engineer · Full-Stack or Backend'],
-  ['Where', 'Singapore · open to remote'],
-  ['Available', 'Now'],
-  ['Work pass', 'Requires Employment Pass sponsorship'],
-  ['Experience', '5+ yrs full-time · 10+ building for the web'],
-];
-const hireStack: TechIconName[] = ['java', 'springBoot', 'react', 'typescript', 'aws'];
 import { contactLinks, isExternal } from '@/data/links';
+import { hireFacts, hireStack } from '@/data/hire';
 import { ScreenHead } from './ui';
 import { ReplyNote } from './MyClock';
 import { FitCheck } from './FitCheck';
@@ -512,6 +505,9 @@ export function Contact() {
             <small>Three quick questions, honest answer</small>
           </button>
           {fit && <FitCheck onClose={() => setFit(false)} />}
+          <Link className="rc-link" to="/recruiter">
+            One-page recruiter summary →
+          </Link>
           <ReplyNote />
           <div className="links">
             {[...contactLinks].reverse().map(({ label, href, display, Icon }) => (

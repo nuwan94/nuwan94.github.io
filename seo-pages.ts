@@ -32,6 +32,12 @@ const sections: Page[] = [
       'Work, client, side and university projects by Nuwan Alawatta, each with a case study: what was built, the stack, highlights and outcomes.',
   },
   {
+    path: '/recruiter',
+    title: `Recruiter summary — ${NAME}`,
+    description:
+      'One-page summary of Nuwan Alawatta for recruiters: role sought, availability, core stack, experience, key projects and how to get in touch.',
+  },
+  {
     path: '/contact',
     title: `Contact — ${NAME}`,
     description: 'Get in touch with Nuwan Alawatta by email, LinkedIn or GitHub, or download the CV.',
