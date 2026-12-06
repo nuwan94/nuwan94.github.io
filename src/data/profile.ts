@@ -184,8 +184,7 @@ export const employers: Employer[] = [
   {
     company: 'Fiverr',
     location: 'Remote · Freelance',
-    about:
-      'Freelance work for clients around the world through the Fiverr marketplace.',
+    about: 'Freelance work for clients around the world through the Fiverr marketplace.',
     roles: [
       {
         role: 'Freelance Web Developer',
@@ -240,6 +239,64 @@ export const journey: { title: string; sub: string }[] = [
   { title: 'University of Kelaniya', sub: 'B.Sc. (Hons) Software Engineering, First Class' },
 ];
 
+// Degree extras: the two focus areas and the societies I was part of.
+export const degreeAreas = ['Net-Centric Applications', 'Digital Gaming & Animation'];
+export const degreeRoles: [string, string][] = [
+  ['Editor · Executive Committee', 'IEEE Student Branch, UoK'],
+  ['Member', 'Software Engineering Students’ Association'],
+  ['Member', 'Free & Open Source Software Society'],
+];
+
+export const school = {
+  name: 'Royal College, Colombo 07',
+  when: '2005 – 2015',
+  title: 'G.C.E. Advanced Level · Mathematics',
+  zScore: '1.7702',
+  scholarship:
+    'Selected for Royal College through the all-island Grade 5 Scholarship exam, placing in the top 200 in the country.',
+  subjects: ['Combined Maths', 'Physics', 'Chemistry'],
+  clubs: ['Young Inventors Club', 'Computer Society', 'Environmental Conservation Society'],
+};
+
+// Self-study between 2019 and 2021, alongside the degree.
+export const learning = {
+  when: 'Jul 2019 – Jan 2021',
+  stats: [
+    ['36', 'Certificates'],
+    ['4', 'Specialisations'],
+    ['15', 'Courses'],
+    ['38', 'Qwiklabs quests'],
+  ] as [string, string][],
+  specialisations: [
+    {
+      name: 'Data Engineering, Big Data & ML on GCP',
+      when: 'Sep 2020',
+      url: 'https://coursera.org/verify/D4Y3Y79TS3FY',
+    },
+    {
+      name: 'Machine Learning with TensorFlow on GCP',
+      when: 'Sep 2020',
+      url: 'https://coursera.org/verify/VGRZAZ2Y2UF4',
+    },
+    { name: 'Data Engineering with Google Cloud', when: 'May 2020', url: 'https://coursera.org/verify/UAAZMD59JUF7' },
+    { name: 'Cloud Engineering with Google Cloud', when: 'Apr 2020', url: 'https://coursera.org/verify/2RBZ8TN592ZM' },
+  ],
+  notable: [
+    { name: 'Algorithmic Toolbox', by: 'UC San Diego', url: 'https://coursera.org/verify/H9S8VFSRSPQP' },
+    {
+      name: 'Open Source Development Methods',
+      by: 'The Linux Foundation',
+      url: 'https://coursera.org/verify/YPEBPBE37FWB',
+    },
+    { name: 'AI For Everyone', by: 'DeepLearning.AI', url: 'https://coursera.org/verify/DDA2NWHVPZFE' },
+    {
+      name: 'Problem Solving (Intermediate)',
+      by: 'HackerRank',
+      url: 'https://www.hackerrank.com/certificates/7d321d504160',
+    },
+  ],
+};
+
 const monthName = (ym: string) => {
   const [y, m] = ym.split('-').map(Number);
   return new Date(y, m - 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
@@ -269,7 +326,12 @@ export function duration(start: string, end = thisMonth()) {
 export const tenure = (e: Employer) => {
   const starts = e.roles.map((r) => r.start).sort();
   const current = e.roles.some((r) => !r.end);
-  const end = current ? undefined : e.roles.map((r) => r.end!).sort().at(-1);
+  const end = current
+    ? undefined
+    : e.roles
+        .map((r) => r.end!)
+        .sort()
+        .at(-1);
   return { start: starts[0], end };
 };
 
@@ -286,3 +348,24 @@ export const areaSlug = (title: string) =>
 // The skill area that lists a technology, matched by its label.
 export const areaFor = (label: string) =>
   skillGroups.find((g) => g.tags.some((t) => t.toLowerCase() === label.toLowerCase()));
+
+// Moments worth pointing at: competition wins others posted about.
+export const spotlight = {
+  wins: [
+    {
+      title: 'Winner of the Week',
+      by: 'Qwiklabs · #GoogleCloudBadge',
+      when: 'Sep 2020',
+      note: '183 labs and 12 quests completed on Google Cloud.',
+      image: 'qwiklabs',
+      url: 'https://www.linkedin.com/feed/update/urn:li:activity:6711275669260685312/',
+    },
+    {
+      title: '3rd place, Go Kubernetes Expert with Azure',
+      by: 'Microsoft APAC Azure Community',
+      note: 'Third place in the APAC Azure Community Portal challenge, run with STYAVA.DEV.',
+      image: 'azure',
+      url: 'https://www.facebook.com/styavadev/photos/pb.100070144118122.-2207520000./244637717870155/',
+    },
+  ],
+};

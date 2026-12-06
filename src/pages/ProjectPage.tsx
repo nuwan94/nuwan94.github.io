@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type SyntheticEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ScreenHead } from '@/components/gta/ui';
 import { lightChipLogos, TechIcon, techLabels } from '@/components/site/tech-icons';
@@ -37,6 +37,7 @@ export function ProjectPage() {
   const p = projects[index];
   const study = (slug && caseStudies[slug]) || {};
   const [section, setSection] = useState(0);
+  const sectionsRef = useRef<HTMLDivElement>(null);
   const self = p ?? allProjects.find((q) => projectSlug(q) === slug);
   const subs = self ? subProjects(self) : [];
   const parent = self && parentOf(self);
@@ -85,6 +86,8 @@ export function ProjectPage() {
         sfx.play('select');
         const step = e.key === 'ArrowDown' ? 1 : -1;
         setSection((s) => (Math.min(s, sections.length - 1) + step + sections.length) % sections.length);
+        // Bring the section list and panel into view if they're below the fold.
+        sectionsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
     window.addEventListener('keydown', onKey);
@@ -118,8 +121,10 @@ export function ProjectPage() {
                 className={i === index ? 'on' : ''}
                 aria-label={q.headline}
                 aria-current={i === index ? 'page' : undefined}
-                title={q.headline}
-              />
+                data-tip={q.headline}
+              >
+                <i />
+              </Link>
             ))}
             <span className="num">
               {pad(index + 1)} / {pad(projects.length)}
@@ -222,7 +227,7 @@ export function ProjectPage() {
           </aside>
         </div>
 
-        <div className="pp-sections">
+        <div className="pp-sections" ref={sectionsRef}>
           <div className="pp-list" role="tablist" aria-label="Case study sections" aria-orientation="vertical">
             {sections.map((s, i) => (
               <button

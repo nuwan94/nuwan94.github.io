@@ -29,8 +29,9 @@ export const cheats = {
     // The colour modes replace each other rather than stacking.
     if (on && PERSIST.includes(f)) PERSIST.filter((o) => o !== f && read(o)).forEach((o) => cheats.set(o, false));
     state.set(f, on);
-    // Root classes let CSS restyle the whole site (html.piedpiper, html.hooli).
-    document.documentElement.classList.toggle(f, on);
+    // Root classes (html.cheat-<flag>) let CSS restyle the whole site. The
+    // prefix keeps them from also matching component classes like .anton.
+    document.documentElement.classList.toggle(`cheat-${f}`, on);
     if (PERSIST.includes(f)) {
       try {
         sessionStorage.setItem(key(f), on ? 'on' : 'off');
@@ -42,7 +43,7 @@ export const cheats = {
   },
   // Re-apply saved toggles after a reload.
   restore() {
-    PERSIST.forEach((f) => document.documentElement.classList.toggle(f, read(f)));
+    PERSIST.forEach((f) => document.documentElement.classList.toggle(`cheat-${f}`, read(f)));
   },
   subscribe(fn: () => void) {
     listeners.add(fn);

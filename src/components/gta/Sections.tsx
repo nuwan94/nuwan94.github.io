@@ -1,7 +1,22 @@
 import type { SyntheticEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { art } from '@/data/art';
-import { duration, employers, journey, period, recommendations, roleCount, tenure } from '@/data/profile';
+import spotQwiklabs from '@/assets/spotlight-qwiklabs.webp';
+import spotAzure from '@/assets/spotlight-azure.webp';
+import {
+  degreeAreas,
+  degreeRoles,
+  duration,
+  employers,
+  journey,
+  learning,
+  period,
+  recommendations,
+  roleCount,
+  school,
+  spotlight,
+  tenure,
+} from '@/data/profile';
 import {
   categories,
   projectList,
@@ -24,6 +39,8 @@ const hireStack: TechIconName[] = ['java', 'springBoot', 'react', 'typescript', 
 import { contactLinks, isExternal } from '@/data/links';
 import { ScreenHead } from './ui';
 import { ReplyNote } from './MyClock';
+
+const spotImages: Record<string, string> = { qwiklabs: spotQwiklabs, azure: spotAzure };
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const count = (n: number) => `${n} project${n === 1 ? '' : 's'}`;
@@ -121,7 +138,7 @@ export function Education() {
   const scene = art('scene-education');
   return (
     <>
-      <ScreenHead kicker="Background" title="Education" meta="2017 – 2021" />
+      <ScreenHead kicker="Background" title="Education" meta="2005 – 2021" />
       <div className="body edu">
         <div className="story">
           {scene && <img className="scene" src={scene} alt="" />}
@@ -167,6 +184,11 @@ export function Education() {
                 </div>
               </div>
             </div>
+            <div className="tags">
+              {degreeAreas.map((a) => (
+                <span key={a}>{a}</span>
+              ))}
+            </div>
             <ul className="bullets">
               <li>
                 Final-year research: an experience-based developer recommendation system that uses machine learning to
@@ -174,8 +196,108 @@ export function Education() {
               </li>
               <li>IEEE volunteer: co-led the design team for SLSYW Congress 2019.</li>
             </ul>
+            <ul className="roles">
+              {degreeRoles.map(([role, org]) => (
+                <li key={org}>
+                  <b>{role}</b>
+                  <small>{org}</small>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
+
+        <div className="slant degree school">
+          <div className="in">
+            <div className="row-head">
+              <span className="when">{school.when}</span>
+              <span className="zscore">
+                <small>Z-score</small>
+                <b className="cyan">{school.zScore}</b>
+              </span>
+            </div>
+            <h3>{school.title}</h3>
+            <div className="co">{school.name}</div>
+            <p className="feat">
+              <b>Top 200</b>
+              <span>{school.scholarship}</span>
+            </p>
+            <div className="tags">
+              {school.subjects.map((s) => (
+                <span key={s}>{s}</span>
+              ))}
+            </div>
+            <h4>Clubs &amp; societies</h4>
+            <ul className="bullets">
+              {school.clubs.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="slant degree certs">
+          <div className="in">
+            <div className="row-head">
+              <h3>Online learning</h3>
+              <span className="when">{learning.when}</span>
+            </div>
+            <div className="cert-stats">
+              {learning.stats.map(([n, label]) => (
+                <div key={label}>
+                  <b>{n}</b>
+                  <small>{label}</small>
+                </div>
+              ))}
+            </div>
+            <h4>Google Cloud specialisations</h4>
+            <ul className="cert-list">
+              {learning.specialisations.map((c) => (
+                <li key={c.url}>
+                  <a href={c.url} target="_blank" rel="noreferrer">
+                    {c.name}
+                  </a>
+                  <small>{c.when}</small>
+                </li>
+              ))}
+            </ul>
+            <h4>Also</h4>
+            <ul className="cert-list">
+              {learning.notable.map((c) => (
+                <li key={c.url}>
+                  <a href={c.url} target="_blank" rel="noreferrer">
+                    {c.name}
+                  </a>
+                  <small>{c.by}</small>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <section className="spotlight" aria-labelledby="spot-title">
+          <h3 id="spot-title" className="cyan">
+            From the spotlight
+          </h3>
+          <div className="spot-grid">
+            {spotlight.wins.map((w) => (
+              <a key={w.url} className="slant spot-win" href={w.url} target="_blank" rel="noreferrer">
+                <div className="in">
+                  <img src={spotImages[w.image]} alt="" loading="lazy" />
+                  <div>
+                    <span className="badge live">Winner</span>
+                    <h4>{w.title}</h4>
+                    <small>
+                      {w.by}
+                      {w.when && ` · ${w.when}`}
+                    </small>
+                    <p>{w.note}</p>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
       </div>
     </>
   );
@@ -261,11 +383,7 @@ export function Projects() {
 
   return (
     <>
-      <ScreenHead
-        kicker="Things I've built"
-        title="Projects"
-        meta={count(shown.length)}
-      />
+      <ScreenHead kicker="Things I've built" title="Projects" meta={count(shown.length)} />
       <div className="body">
         <div className="filters" role="group" aria-label="Filter projects">
           {[{ id: undefined, label: 'All' }, ...categories].map((c) => (
@@ -353,7 +471,11 @@ export function Contact() {
               <dt>Core stack</dt>
               <dd className="stack">
                 {hireStack.map((name) => (
-                  <span key={name} className={`logo ${lightChipLogos.has(name) ? 'light' : ''}`} title={techLabels[name]}>
+                  <span
+                    key={name}
+                    className={`logo ${lightChipLogos.has(name) ? 'light' : ''}`}
+                    title={techLabels[name]}
+                  >
                     <TechIcon name={name} size={18} />
                     {techLabels[name]}
                   </span>

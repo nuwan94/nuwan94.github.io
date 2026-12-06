@@ -309,6 +309,20 @@ body {
   .status .when { font-size: 13px; color: var(--soft); margin-top: 6px; white-space: nowrap; }
 
   /* recommendations under the experience list */
+  .spotlight { grid-column: 1 / -1; margin-top: 8px; }
+  .spotlight h3 { margin: 0 0 14px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 27px; line-height: 1; text-transform: uppercase; }
+  .spot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .spot-grid > a { --slant: 0px; color: inherit; text-decoration: none; transition: transform 0.2s; }
+  .spot-grid > a:hover { transform: translateY(-2px); }
+  .spot-grid > a:hover h4 { color: var(--cyan); }
+  .spot-grid .in { height: 100%; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .spot-grid h4 { margin: 0; font: 700 21px/1.15 'Saira Condensed', sans-serif; transition: color 0.2s; }
+  .spot-grid small { color: var(--soft); font-size: 13px; }
+  .spot-grid p { margin: 0; font-size: 14px; line-height: 1.5; color: #e6e0f5; }
+  .spot-grid .badge { align-self: flex-start; font-size: 11px; padding: 3px 9px; }
+  .spot-win .in { flex-direction: row; align-items: flex-start; gap: 16px; }
+  .spot-win img { flex-shrink: 0; width: 120px; aspect-ratio: 1; object-fit: cover; object-position: 50% 40%; border-radius: 10px; border: 1px solid var(--line); }
+  .spot-win .in > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .recs { margin-top: 30px; }
   .recs h3 { margin: 0 0 14px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 27px; line-height: 1; text-transform: uppercase; }
   .recs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -341,6 +355,28 @@ body {
   .degree .co { color: var(--soft); }
   .hexrow { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 6px; }
   .hexrow .hex { --s: 120px; }
+  .degree h4 { margin: 8px 0 0; font: 700 13px 'Saira Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
+  .degree .roles { display: grid; gap: 8px; margin: 6px 0 0; padding: 14px 0 0; list-style: none; border-top: 1px solid var(--line); }
+  .degree .roles li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14px; }
+  .degree .roles b { font-weight: 600; }
+  .degree .roles small { color: var(--soft); font-size: 13px; }
+  .degree .row-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .degree .row-head .when { font: 700 14px 'Saira Condensed', sans-serif; letter-spacing: 0.1em; color: var(--soft); }
+  .school h3, .certs h3 { font-size: 28px; }
+  .zscore { display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(60, 224, 232, 0.4); background: rgba(60, 224, 232, 0.08); }
+  .zscore small { font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: 0.1em; }
+  .zscore b { font: 700 20px 'Saira Condensed', sans-serif; }
+  .degree .feat { display: flex; align-items: center; gap: 14px; margin: 4px 0; padding: 12px 14px; border-radius: 10px; border-left: 3px solid var(--hot); background: linear-gradient(90deg, rgba(255, 31, 122, 0.14), rgba(255, 31, 122, 0.02)); font-size: 14px; line-height: 1.5; color: #e6e0f5; }
+  .degree .feat b { flex-shrink: 0; font: 800 22px/1 'Saira Condensed', sans-serif; text-transform: uppercase; color: var(--hot); }
+  .cert-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0; }
+  .cert-stats div { display: grid; justify-items: center; padding: 10px 4px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); text-align: center; }
+  .cert-stats b { font: 800 26px/1 'Saira Condensed', sans-serif; color: var(--hot); }
+  .cert-stats small { margin-top: 4px; font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; }
+  .cert-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .cert-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }
+  .cert-list a { color: #e6e0f5; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.25); text-underline-offset: 3px; }
+  .cert-list a:hover { color: var(--cyan); text-decoration-color: var(--cyan); }
+  .cert-list small { flex-shrink: 0; color: var(--soft); font-size: 12.5px; }
 
   /* ---------- projects ---------- */
   .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
@@ -420,10 +456,15 @@ body {
   .back:hover { border-color: var(--hot); }
   .pp-media { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #120c22; border: 1px solid var(--line); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6); }
   .pp-media > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
-  .pp-dots { display: inline-flex; align-items: center; gap: 6px; }
-  .pp-dots a { width: 9px; height: 9px; transform: rotate(45deg); background: rgba(255, 255, 255, 0.2); transition: background 0.2s, transform 0.2s; }
-  .pp-dots a:hover { background: var(--cyan); }
-  .pp-dots a.on { background: var(--hot); box-shadow: 0 0 10px var(--hot); transform: rotate(45deg) scale(1.3); }
+  .pp-dots { display: inline-flex; align-items: center; gap: 2px; }
+  /* Each dot is a 26px hit area with a small diamond inside and a tooltip. */
+  .pp-dots a { position: relative; display: grid; place-items: center; width: 26px; height: 26px; }
+  .pp-dots a i { width: 11px; height: 11px; transform: rotate(45deg); background: rgba(255, 255, 255, 0.22); transition: background 0.2s, transform 0.2s, box-shadow 0.2s; }
+  .pp-dots a:hover i { background: var(--cyan); transform: rotate(45deg) scale(1.25); }
+  .pp-dots a.on i { background: var(--hot); box-shadow: 0 0 10px var(--hot); transform: rotate(45deg) scale(1.3); }
+  .pp-dots a:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; border-radius: 6px; }
+  .pp-dots a::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; padding: 5px 10px; border-radius: 6px; white-space: nowrap; font: 600 12.5px/1.2 'Saira', sans-serif; letter-spacing: 0; text-transform: none; color: #fff; background: rgba(10, 6, 22, 0.96); border: 1px solid var(--line); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); opacity: 0; translate: 0 -4px; pointer-events: none; transition: opacity 0.15s, translate 0.15s; }
+  .pp-dots a:hover::after, .pp-dots a:focus-visible::after { opacity: 1; translate: 0 0; }
   .pp-dots .num { margin-left: 8px; font: 700 15px 'Saira Condensed', sans-serif; letter-spacing: 0.06em; color: var(--soft); }
 
   .pp-arch { display: flex; flex-direction: column; align-items: stretch; margin: 0; padding: 20px 22px 22px; border-radius: 16px; border: 1px solid var(--line);
@@ -462,7 +503,7 @@ body {
   .pp-brief .bigbtn b { font-size: 24px; }
 
   /* section menu + panel */
-  .pp-sections { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 26px; }
+  .pp-sections { scroll-margin-top: 16px; display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 26px; }
   .pp-list { display: grid; gap: 6px; }
   .pp-panel { --slant: 34px; animation: panel-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .pp-panel > .in { min-height: 240px; padding: 24px 60px 26px 26px; background: radial-gradient(ellipse at 100% 0%, rgba(255, 31, 122, 0.18), transparent 55%), linear-gradient(135deg, rgba(56, 42, 98, 0.92), rgba(30, 22, 56, 0.95)); }
@@ -512,6 +553,8 @@ body {
     .saves { grid-template-columns: 1fr 1fr; }
     .family { grid-template-columns: 1fr; }
     .recs-grid { grid-template-columns: 1fr; }
+    .spot-grid { grid-template-columns: 1fr; }
+    .spot-win img { width: 84px; }
     .skills-menu { grid-template-columns: 1fr; }
     .skill-list { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
     .menu-row { grid-template-columns: auto auto; }
@@ -548,6 +591,8 @@ body {
     .next { padding: 24px 18px; }
     .next h2 { font-size: 40px; }
     .hexrow .hex { --s: 96px; }
+    .cert-stats { grid-template-columns: repeat(2, 1fr); }
+    .degree .in { padding: 22px 18px; }
     .tab { padding: 7px 10px; font-size: 15px; }
     .screen-head { padding: 18px 16px 0; }
     .screen-head h2 { font-size: 34px; }
@@ -603,8 +648,8 @@ body {
 }
 /* Easter egg: Pied Piper mode. The filter sits on the root element so fixed
    elements still position against the viewport; media is turned back. */
-:root.middleout { filter: hue-rotate(155deg) saturate(0.9); }
-:root.middleout :is(img, video, iframe) { filter: hue-rotate(-155deg) saturate(1.1); }
+:root.cheat-middleout { filter: hue-rotate(155deg) saturate(0.9); }
+:root.cheat-middleout :is(img, video, iframe) { filter: hue-rotate(-155deg) saturate(1.1); }
 .pp-toast { position: fixed; left: 50%; bottom: 72px; z-index: 100; display: grid; gap: 2px; padding: 14px 22px; border-radius: 12px; translate: -50% 0; text-align: center; color: #f3eefc; background: rgba(20, 13, 38, 0.97); border: 1px solid #ff3d8b; box-shadow: 0 0 30px rgba(255, 61, 139, 0.45); font-family: 'Saira', sans-serif; animation: pp-toast 3.2s ease both; }
 .cheat-line { position: fixed; left: 28px; bottom: 74px; z-index: 100; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 56px); padding: 8px 14px; border-radius: 8px; font: 500 15px/1.2 ui-monospace, 'Cascadia Code', Consolas, monospace; color: #e6e0f5; background: rgba(10, 6, 22, 0.92); border: 1px solid rgba(60, 224, 232, 0.35); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7); white-space: nowrap; overflow: hidden; pointer-events: none; }
 .cheat-line .prompt { color: #3ce0e8; }
@@ -617,21 +662,21 @@ body {
 
 /* hooli: corporate mode. Pinks turn Hooli blue and cyans turn yellow; media
    and the multicolour logo are turned back. */
-:root.synergy { filter: hue-rotate(-100deg) saturate(1.1); }
-:root.synergy :is(img, video, iframe), :root.synergy .gta .brand span { filter: hue-rotate(100deg) saturate(0.91); }
+:root.cheat-synergy { filter: hue-rotate(-100deg) saturate(1.1); }
+:root.cheat-synergy :is(img, video, iframe), :root.cheat-synergy .gta .brand span { filter: hue-rotate(100deg) saturate(0.91); }
 /* Colours below are chosen to land on navy panels and a four-colour slash
    after the -100deg rotation (e.g. #2d101b -> #10182c). */
-:root.synergy body, :root.synergy #boot { background: #2d101b; }
-:root.synergy .gta { --bg: #2d101b; --panel: rgba(73, 31, 47, 0.78); --panel-2: rgba(98, 41, 63, 0.62); }
-:root.synergy .gta::before { background: linear-gradient(165deg, #fc55a6 0 25%, #1e8600 25% 50%, #00f89e 50% 75%, #628be6 75%); }
+:root.cheat-synergy body, :root.cheat-synergy #boot { background: #2d101b; }
+:root.cheat-synergy .gta { --bg: #2d101b; --panel: rgba(73, 31, 47, 0.78); --panel-2: rgba(98, 41, 63, 0.62); }
+:root.cheat-synergy .gta::before { background: linear-gradient(165deg, #fc55a6 0 25%, #1e8600 25% 50%, #00f89e 50% 75%, #628be6 75%); }
 .synergy-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 95; overflow: hidden; height: 26px; color: #fff; background: #1a1a2e; border-bottom: 1px solid rgba(255, 255, 255, 0.15); font: 600 12.5px/26px 'Saira', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
 .synergy-banner span { display: inline-block; padding-left: 100%; animation: marquee 28s linear infinite; }
 @keyframes marquee { to { transform: translateX(-100%); } }
 
 /* gilfoyle: monochrome, everything */
-:root.anton { filter: grayscale(1) contrast(1.12); }
-:root.anton .gta { cursor: crosshair; }
-:root.anton .cheat-line .prompt { color: #fff; }
+:root.cheat-anton { filter: grayscale(1) contrast(1.12); }
+:root.cheat-anton .gta { cursor: crosshair; }
+:root.cheat-anton .cheat-line .prompt { color: #fff; }
 .anton { position: fixed; right: 28px; bottom: 74px; z-index: 95; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 8px 14px; border-radius: 8px; font: 500 13px/1.3 ui-monospace, 'Cascadia Code', Consolas, monospace; color: #e6e6e6; background: rgba(8, 8, 8, 0.92); border: 1px solid rgba(255, 255, 255, 0.25); pointer-events: none; }
 .anton i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: caret 1.2s steps(1) infinite; }
 .anton small { grid-column: 2; font-size: 11px; color: #9a9a9a; }
@@ -642,17 +687,17 @@ body {
 @media (max-width: 640px) { .anton { display: none; } }
 
 /* hooli: corporate mode */
-:root.synergy .gta .brand span { font-size: 0; }
-:root.synergy .gta .brand span::after { content: var(--brand-alt, ''); font-size: 26px; font-weight: 700; letter-spacing: 0.02em; background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853); -webkit-background-clip: text; background-clip: text; color: transparent; }
-:root.synergy .gta .screen-head h2::after { content: '™'; font-size: 0.45em; vertical-align: super; margin-left: 4px; }
+:root.cheat-synergy .gta .brand span { font-size: 0; }
+:root.cheat-synergy .gta .brand span::after { content: var(--brand-alt, ''); font-size: 26px; font-weight: 700; letter-spacing: 0.02em; background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root.cheat-synergy .gta .screen-head h2::after { content: '™'; font-size: 0.45em; vertical-align: super; margin-left: 4px; }
 
 /* bachmanity: tiki luau. Warm the whole palette towards sunset; media is
    turned back. */
-:root.tiki { filter: hue-rotate(40deg) sepia(0.6) saturate(1.7); }
-:root.tiki :is(img, video, iframe) { filter: hue-rotate(-40deg) saturate(0.75); }
+:root.cheat-tiki { filter: hue-rotate(40deg) sepia(0.6) saturate(1.7); }
+:root.cheat-tiki :is(img, video, iframe) { filter: hue-rotate(-40deg) saturate(0.75); }
 /* Turned back so the wood stays brown and the flames orange. */
-:root.tiki :is(.tiki, .burn) { filter: hue-rotate(-40deg); }
-:root.tiki .gta footer.hints { position: relative; }
+:root.cheat-tiki :is(.tiki, .burn) { filter: hue-rotate(-40deg); }
+:root.cheat-tiki .gta footer.hints { position: relative; }
 .tiki { position: absolute; left: 50%; bottom: 6px; translate: -50% 0; display: flex; align-items: flex-end; gap: 14px; pointer-events: none; }
 .tiki-head { width: 56px; height: auto; transform-origin: bottom center; animation: tiki-bob 2.6s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)); }
 .tiki-head:nth-child(even) { width: 46px; animation-delay: -1.3s; }
@@ -708,17 +753,23 @@ body {
 @media (max-width: 640px) { .phone { right: 16px; bottom: 16px; scale: 0.85; transform-origin: bottom right; } }
 
 /* Mission passed / 100% banner */
-.mission { position: fixed; left: 0; right: 0; top: 34%; z-index: 108; display: grid; justify-items: center; gap: 2px; padding: 18px 0 20px; text-align: center; background: linear-gradient(90deg, transparent, rgba(6, 4, 14, 0.85) 20%, rgba(6, 4, 14, 0.85) 80%, transparent); pointer-events: none; animation: mission 4.8s ease both; }
-.mission b { font: italic 800 clamp(40px, 6vw, 76px)/1 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.02em; color: #ffd23d; text-shadow: 3px 3px 0 #000, 0 0 30px rgba(255, 210, 61, 0.45); animation: mission-title 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
-.mission span { font: 800 22px 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; text-shadow: 2px 2px 0 #000; }
-.mission small { font: 500 13px 'Saira', sans-serif; color: #a99cc9; }
-@keyframes mission { 0% { opacity: 0; } 8%, 88% { opacity: 1; } 100% { opacity: 0; } }
+.mission-banner { position: fixed; left: 0; right: 0; top: 34%; z-index: 108; display: grid; justify-items: center; gap: 2px; padding: 18px 0 20px; text-align: center; background: linear-gradient(90deg, transparent, rgba(6, 4, 14, 0.85) 20%, rgba(6, 4, 14, 0.85) 80%, transparent); pointer-events: none; animation: mission-banner 4.8s ease both; }
+.mission-banner b { font: italic 800 clamp(40px, 6vw, 76px)/1 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.02em; color: #ffd23d; text-shadow: 3px 3px 0 #000, 0 0 30px rgba(255, 210, 61, 0.45); animation: mission-title 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.mission-banner span { font: 800 22px 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; text-shadow: 2px 2px 0 #000; }
+.mission-banner small { font: 500 13px 'Saira', sans-serif; color: #a99cc9; }
+@keyframes mission-banner { 0% { opacity: 0; } 8%, 88% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes mission-title { from { opacity: 0; scale: 1.6; letter-spacing: 0.2em; } }
 .cheat-help p b { color: #ffd23d; }
 .cheat-help h3 .done { margin-left: 10px; padding: 2px 8px; border-radius: 6px; font-size: 16px; font-style: normal; vertical-align: middle; color: #140d26; background: #ffd23d; }
 .cheat-help li:not(.got) code { opacity: 0.7; }
 .cheat-help li.got code { color: #ffd23d; }
 .cheat-help li.got code::before { content: '✓ '; color: #3ee08f; }
+
+/* Project dots: narrower hit areas on phones, wrapping if there are many. */
+@media (max-width: 640px) {
+  .gta .pp-dots { flex-wrap: wrap; row-gap: 2px; }
+  .gta .pp-dots a { width: 19px; height: 24px; }
+}
 
 /* trescomas: three commas on every stat */
 .gta .stats.comas .stat { container-type: inline-size; }
