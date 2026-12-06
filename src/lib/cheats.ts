@@ -41,6 +41,14 @@ export const cheats = {
     }
     listeners.forEach((l) => l());
   },
+  // The colour mode that's on, if any.
+  active: (): Flag | undefined => PERSIST.find((f) => read(f)),
+  // Turns every mode and effect off; returns how many were on.
+  clear() {
+    const on = ([...PERSIST, 'maxed', 'rich'] as Flag[]).filter((f) => read(f));
+    on.forEach((f) => cheats.set(f, false));
+    return on.length;
+  },
   // Re-apply saved toggles after a reload.
   restore() {
     PERSIST.forEach((f) => document.documentElement.classList.toggle(`cheat-${f}`, read(f)));

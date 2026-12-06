@@ -22,6 +22,8 @@ type Cheat = {
   code: Code;
   // Counts towards the found counter (the help entries don't).
   collect?: boolean;
+  // The cheat that switches every mode off (also bound to Shift+Esc).
+  reset?: boolean;
   // For the ? help list: the name with most letters hidden, and a teaser.
   masked: string;
   teaser: string;
@@ -57,6 +59,13 @@ const BANNER = String.raw`
 // Collectibles: every cheat with an id, plus the avatar click egg.
 const TOTAL = 11;
 const SCREENS = ['/', '/skills', '/experience', '/education', '/projects', '/contact'];
+const MODE_NAMES: Partial<Record<Flag, string>> = {
+  middleout: secret`Pied Piper`,
+  anton: secret`Gilfoyle`,
+  synergy: secret`Hooli`,
+  tiki: secret`Bachmanity`,
+};
+
 const CASE_STUDIES = projectList().map((p) => `/projects/${projectSlug(p)}`);
 
 export function Cheats() {
@@ -76,9 +85,20 @@ export function Cheats() {
 
   // The closures only use state setters and navigate, so this is built once.
   const list = useMemo<Cheat[]>(() => {
-    const say = (title: string, sub: string) => setToast({ title, sub, id: Date.now() });
+    // Name of the mode a switch just replaced, mentioned in the next toast.
+    const left: { name?: string } = {};
+    const say = (title: string, sub: string) => {
+      setToast({ title, sub: left.name ? `${left.name} mode off · ${sub}` : sub, id: Date.now() });
+      left.name = undefined;
+    };
+    // Modes don't stack: turning one on switches the current one off first.
     const toggle = (f: Flag) => {
       const on = !cheats.get(f);
+      const prev = cheats.active();
+      if (on && prev && prev !== f) {
+        cheats.set(prev, false);
+        left.name = MODE_NAMES[prev];
+      }
       cheats.set(f, on);
       return on;
     };
@@ -218,6 +238,18 @@ export function Cheats() {
         },
       },
       {
+        code: code`pivot`,
+        reset: true,
+        masked: 'pivot',
+        teaser: 'Back to normal. Clears every mode',
+        run: () => {
+          const n = cheats.clear();
+          sfx.play('off');
+          if (n) say('We’re pivoting', 'Every mode off. Back to the usual site');
+          else say('Nothing to pivot from', 'No modes are on');
+        },
+      },
+      {
         code: code`?`,
         masked: '?',
         teaser: 'This list',
@@ -271,6 +303,11 @@ export function Cheats() {
       // Some keyboard layouts report Shift+/ by code only.
       const raw = e.code === 'Slash' && e.shiftKey ? '?' : e.key.toLowerCase();
       const key = glyph[raw] ?? raw;
+      if (e.key === 'Escape' && e.shiftKey) {
+        e.stopImmediatePropagation(); // don't also go Back
+        listRef.current.find((c) => c.reset)?.run();
+        return;
+      }
       if (key.length > 1) return; // Shift, Tab, Escape, F-keys...
 
       // Without the codes in hand we can't tell a cheat from other typing, so
@@ -418,6 +455,10 @@ export function Cheats() {
             <li className={found.includes('wanted') ? 'got' : ''}>
               <code>🖱 × 5</code>
               <span>My face, top left. Keep clicking</span>
+            </li>
+            <li className="util">
+              <code>pivot</code>
+              <span>Clears every mode · or Shift+Esc</span>
             </li>
           </ul>
           <button onClick={() => setHelp(false)}>Close · Esc</button>
