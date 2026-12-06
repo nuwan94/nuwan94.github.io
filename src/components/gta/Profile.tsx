@@ -1,11 +1,25 @@
 import { Fragment } from 'react';
 import { art } from '@/data/art';
-import { GitHubIcon, LinkedInIcon } from '@/components/site/icons';
+import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from '@/components/site/icons';
+import { techIcons, type TechIconName } from '@/components/site/tech-icons';
 import { ArtIcon } from './ui';
 import { useGoTo } from './nav';
 import { CvButton } from './CvButton';
 import { useModeText } from '@/lib/modes';
 import { useCheat } from '@/lib/cheats';
+
+// Logos that burst out around the portrait once on load, then fade.
+// x/y: where each lands, in % of the portrait area from its centre.
+const burst: { icon: TechIconName; x: number; y: number; r: number }[] = [
+  { icon: 'java', x: -38, y: -36, r: -8 },
+  { icon: 'react', x: 38, y: -38, r: 8 },
+  { icon: 'aws', x: -44, y: -18, r: 6 },
+  { icon: 'springBoot', x: 44, y: -20, r: -6 },
+  { icon: 'typescript', x: -18, y: -44, r: 5 },
+  { icon: 'docker', x: 20, y: -44, r: -5 },
+  { icon: 'postgresql', x: -26, y: -28, r: -6 },
+  { icon: 'nodejs', x: 28, y: -28, r: 6 },
+];
 
 const stats = [
   // rich: the same number with three commas (the trescomas cheat).
@@ -91,6 +105,15 @@ export function Profile() {
           </button>
           <a
             className="act icon"
+            href="https://wa.me/94767871494"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="WhatsApp"
+          >
+            <WhatsAppIcon width={24} height={24} />
+          </a>
+          <a
+            className="act icon"
             href="https://linkedin.com/in/nsa94"
             target="_blank"
             rel="noreferrer"
@@ -111,6 +134,24 @@ export function Profile() {
       </div>
 
       <div className="right">
+        <div className="techburst" aria-hidden="true">
+          {burst.map((b, i) => (
+            <img
+              key={b.icon}
+              src={techIcons[b.icon]}
+              alt=""
+              draggable={false}
+              style={
+                {
+                  '--x': b.x,
+                  '--y': b.y,
+                  '--r': `${b.r}deg`,
+                  '--d': `${i * 1.75}s`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
         <img className="portrait" src={art('hero-portrait')} alt="Illustrated portrait of Nuwan holding a keyboard" />
       </div>
     </div>

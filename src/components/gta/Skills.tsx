@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
-import { areaSlug, skillGroups } from '@/data/profile';
+import { areaFor, areaSlug, employers, skillGroups } from '@/data/profile';
 import { parentOf, projects, projectSlug, type Project } from '@/data/projects';
 import { lightChipLogos, TechIcon, techLabels, type TechIconName } from '@/components/site/tech-icons';
 import { sfx } from '@/lib/sfx';
+import { progress } from '@/lib/progress';
+import { track } from '@/lib/track';
 import { useCheat } from '@/lib/cheats';
 import { ArtIcon, ScreenHead } from './ui';
 
@@ -72,7 +74,13 @@ function SkillProjects({
   }, [anchor, onClose]);
 
   return createPortal(
-    <div ref={ref} className={`tech-pop ${wide ? 'wide' : ''}`} style={style} role="dialog" aria-label={`Projects using ${label}`}>
+    <div
+      ref={ref}
+      className={`tech-pop ${wide ? 'wide' : ''}`}
+      style={style}
+      role="dialog"
+      aria-label={`Projects using ${label}`}
+    >
       <small>
         {label} · {list.length} project{list.length > 1 ? 's' : ''}
       </small>
@@ -100,13 +108,143 @@ const initials = (label: string) =>
     .join('')
     .toUpperCase();
 
+// Everything the site knows about one skill: its area, the projects that use it
+// (by logo tag or by name in the write-up) and the work bullets that mention it.
+function askAbout(label: string) {
+  const icon = iconFor.get(label.toLowerCase());
+  const needle = label.toLowerCase();
+  const used = projects.filter(
+    (p) => (icon && p.tech.includes(icon)) || `${p.headline} ${p.description}`.toLowerCase().includes(needle),
+  );
+  const atWork = employers.flatMap((e) =>
+    e.roles.flatMap((r) =>
+      r.bullets.filter((b) => b.toLowerCase().includes(needle)).map((b) => ({ company: e.company, role: r.role, b })),
+    ),
+  );
+  return { icon, used, atWork, area: areaFor(label) };
+}
+
+const allSkills = [...new Set(skillGroups.flatMap((g) => g.tags))];
+const examples = ['Kafka', 'Spring Boot', 'React', 'AWS'].filter((t) => allSkills.includes(t));
+
+// "Ask Nuwan": type a technology, see where it's been used.
+function AskNuwan({ onArea }: { onArea: (title: string) => void }) {
+  const [q, setQ] = useState('');
+  const [picked, setPicked] = useState<string | null>(null);
+  const query = q.trim().toLowerCase();
+  const matches = query ? allSkills.filter((t) => t.toLowerCase().includes(query)).slice(0, 8) : [];
+  const label = picked && matches.includes(picked) ? picked : matches[0];
+  const info = label ? askAbout(label) : null;
+
+  // Which technology people look up (the skill's name, never what they typed),
+  // counted once the answer has stayed on screen for a moment.
+  useEffect(() => {
+    if (!label) return;
+    const t = setTimeout(() => {
+      track('skill-search', { skill: label });
+      progress.once('ach-skill');
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [label]);
+
+  return (
+    <div className="ask">
+      <label className="ask-box">
+        <span aria-hidden>?</span>
+        <input
+          value={q}
+          placeholder={`Ask about a technology, e.g. ${examples.join(', ')}`}
+          aria-label="Ask about a technology"
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPicked(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && q) {
+              e.stopPropagation();
+              e.nativeEvent.stopImmediatePropagation();
+              setQ('');
+            }
+          }}
+        />
+        {q && (
+          <button type="button" aria-label="Clear" onClick={() => setQ('')}>
+            ×
+          </button>
+        )}
+      </label>
+      {query && !label && (
+        <p className="ask-none">Nothing by that name yet. Try one of the tools in the areas below.</p>
+      )}
+      {info && label && (
+        <div className="slant ask-card">
+          <div className="in">
+            {matches.length > 1 && (
+              <div className="ask-matches">
+                {matches.map((m) => (
+                  <button key={m} type="button" className={m === label ? 'on' : ''} onClick={() => setPicked(m)}>
+                    {m}
+                  </button>
+                ))}
+              </div>
+            )}
+            <header>
+              <span className={`logo ${info.icon && lightChipLogos.has(info.icon) ? 'light' : ''}`}>
+                {info.icon ? <TechIcon name={info.icon} size={30} /> : <span className="mono">{initials(label)}</span>}
+              </span>
+              <div>
+                <h3>{label}</h3>
+                {info.area && (
+                  <button type="button" className="ask-area" onClick={() => onArea(info.area!.title)}>
+                    {info.area.title} · see the area →
+                  </button>
+                )}
+              </div>
+            </header>
+            <p className="ask-count">
+              {info.used.length
+                ? `Used in ${info.used.length} project${info.used.length > 1 ? 's' : ''}`
+                : 'No project write-up names it yet'}
+              {info.atWork.length > 0 &&
+                ` · in ${info.atWork.length} work highlight${info.atWork.length > 1 ? `s, newest ${Math.min(3, info.atWork.length)} shown` : ''}`}
+            </p>
+            {info.used.length > 0 && (
+              <ul className="ask-projects">
+                {info.used.map((p) => (
+                  <li key={p.headline}>
+                    <Link to={projectHref(p)}>
+                      <b>{p.headline}</b>
+                      <span>{p.parent ? `Sub-project · ${parentOf(p)?.headline}` : p.tag}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {info.atWork.slice(0, 3).map((w) => (
+              <blockquote key={w.b}>
+                {w.b}
+                <cite>
+                  {w.role}, {w.company}
+                </cite>
+              </blockquote>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Skills as a pause-menu list: pick an area on the left (click, or the arrow
 // keys) and its tools fill the panel on the right.
 export function Skills() {
   // ?area=backend (from a project page's tech tiles) opens on that area.
   const [params] = useSearchParams();
   const [active, setActive] = useState(() =>
-    Math.max(0, skillGroups.findIndex((g) => areaSlug(g.title) === params.get('area'))),
+    Math.max(
+      0,
+      skillGroups.findIndex((g) => areaSlug(g.title) === params.get('area')),
+    ),
   );
   const group = skillGroups[active];
   const [open, setOpen] = useState<{ label: string; el: HTMLElement } | null>(null);
@@ -139,6 +277,16 @@ export function Skills() {
     <>
       <ScreenHead kicker="What I work with" title="Skills" meta={`${skillGroups.length} areas`} />
       <div className="body skills-menu">
+        <AskNuwan
+          onArea={(title) =>
+            select(
+              Math.max(
+                0,
+                skillGroups.findIndex((g) => g.title === title),
+              ),
+            )
+          }
+        />
         <div className="skill-list" role="tablist" aria-label="Skill areas" aria-orientation="vertical">
           {skillGroups.map((g, i) => (
             <button
@@ -208,9 +356,7 @@ export function Skills() {
                         }}
                       />
                     )}
-                    {isOpen && open && (
-                      <SkillProjects label={label} list={list} anchor={open.el} onClose={close} />
-                    )}
+                    {isOpen && open && <SkillProjects label={label} list={list} anchor={open.el} onClose={close} />}
                     <span className={`logo ${icon && lightChipLogos.has(icon) ? 'light' : ''}`}>
                       {icon ? <TechIcon name={icon} size={30} /> : <span className="mono">{initials(label)}</span>}
                     </span>
