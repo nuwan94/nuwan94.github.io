@@ -4,6 +4,7 @@ import { Profile } from '@/components/gta/Profile';
 import { Contact, Education, Experience, Projects } from '@/components/gta/Sections';
 import { Skills } from '@/components/gta/Skills';
 import { Cheats } from '@/components/gta/Cheats';
+import { Achievements } from '@/components/gta/Achievements';
 import { ProjectPage } from '@/pages/ProjectPage';
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
         </Route>
       </Routes>
       <Cheats />
+      <Achievements />
     </div>
   );
 }

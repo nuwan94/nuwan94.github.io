@@ -6,6 +6,7 @@ import { sfx } from '@/lib/sfx';
 import { tabFor, tabs } from './nav';
 import { useUiFx } from './fx';
 import { MyClock } from './MyClock';
+import { TrophyButton } from './Achievements';
 import { useModeText } from '@/lib/modes';
 
 const SITE_TITLE = 'Nuwan Alawatta — Full-Stack Software Engineer';
@@ -120,6 +121,7 @@ export function MainMenu() {
             Sound {sound ? 'on' : 'off'}
             <kbd>M</kbd>
           </button>
+          <TrophyButton />
           <span className="copy">{t('© 2026 Nuwan Alawatta')}</span>
         </footer>
       </div>

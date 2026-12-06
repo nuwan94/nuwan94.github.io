@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Check, Lock, Undo2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cheats, type Flag } from '@/lib/cheats';
 import { sfx } from '@/lib/sfx';
+import { track } from '@/lib/track';
+import { OPEN_CHEATS, PauseHeader } from './Achievements';
 import { useMode } from '@/lib/modes';
 import { formatMyTime } from '@/lib/mytime';
 import { progress, useFound } from '@/lib/progress';
@@ -244,6 +247,7 @@ export function Cheats() {
         teaser: 'Back to normal. Clears every mode',
         run: () => {
           const n = cheats.clear();
+          track('pivot', { cleared: String(n) });
           sfx.play('off');
           if (n) say('We’re pivoting', 'Every mode off. Back to the usual site');
           else say('Nothing to pivot from', 'No modes are on');
@@ -401,6 +405,13 @@ export function Cheats() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // The trophies page's tab opens this list.
+  useEffect(() => {
+    const show = () => setHelp(true);
+    window.addEventListener(OPEN_CHEATS, show);
+    return () => window.removeEventListener(OPEN_CHEATS, show);
+  }, []);
+
   // Esc closes the help list instead of leaving the screen.
   useEffect(() => {
     if (!help) return;
@@ -425,46 +436,75 @@ export function Cheats() {
         <i className="caret" />
       </div>
     );
-  else if (help)
+  else if (help) {
+    const got =
+      list.filter((c) => c.collect && found.includes(idOf(c.code))).length + (found.includes('wanted') ? 1 : 0);
+    const pct = Math.min(got, TOTAL) / TOTAL;
     overlay = (
-      <div className="cheat-help" role="dialog" aria-label="Cheat codes" onClick={() => setHelp(false)}>
+      <div className="pause" role="dialog" aria-modal="true" aria-label="Cheat codes" onClick={() => setHelp(false)}>
         <div className="box" onClick={(e) => e.stopPropagation()}>
-          <h3>
-            Cheat codes
-            {found.length >= TOTAL && <em className="done">100%</em>}
-          </h3>
-          <p>
-            Type them anywhere. Found{' '}
-            <b>
-              {Math.min(found.length, TOTAL)} / {TOTAL}
-            </b>
-          </p>
-          <ul>
-            {list
-              .filter((c) => c.collect)
-              .map((c) => {
-                const id = idOf(c.code);
-                const got = found.includes(id);
-                return (
-                  <li key={c.masked} className={got ? 'got' : ''}>
-                    <code>{got ? (names[id] ?? c.masked) : c.masked}</code>
-                    <span>{c.teaser}</span>
-                  </li>
-                );
-              })}
-            <li className={found.includes('wanted') ? 'got' : ''}>
-              <code>🖱 × 5</code>
-              <span>My face, top left. Keep clicking</span>
-            </li>
-            <li className="util">
-              <code>pivot</code>
-              <span>Clears every mode · or Shift+Esc</span>
-            </li>
-          </ul>
-          <button onClick={() => setHelp(false)}>Close · Esc</button>
+          <PauseHeader active="cheats" onClose={() => setHelp(false)} />
+          <div className="pause-body">
+            <div className="meter">
+              <div className="meter-top">
+                <b>
+                  {Math.min(got, TOTAL)} <small>of {TOTAL} found</small>
+                </b>
+                {got >= TOTAL ? <span className="full">100%</span> : <span>{Math.round(pct * 100)}%</span>}
+              </div>
+              <div className="track">
+                <i style={{ width: `${pct * 100}%` }} />
+              </div>
+              <p>Type a code anywhere on the site. Found ones show their name.</p>
+            </div>
+            <ul>
+              {list
+                .filter((c) => c.collect)
+                .map((c, n) => {
+                  const id = idOf(c.code);
+                  const has = found.includes(id);
+                  return (
+                    <li key={c.masked} className={has ? 'got' : ''} style={{ '--i': n } as CSSProperties}>
+                      <span className="ico">{has ? <Check size={16} /> : <Lock size={15} />}</span>
+                      <span className="txt">
+                        <code>{has ? (names[id] ?? c.masked) : c.masked}</code>
+                        <small>{c.teaser}</small>
+                      </span>
+                    </li>
+                  );
+                })}
+              <li className={found.includes('wanted') ? 'got' : ''} style={{ '--i': 10 } as CSSProperties}>
+                <span className="ico">{found.includes('wanted') ? <Check size={16} /> : <Lock size={15} />}</span>
+                <span className="txt">
+                  <code>🖱 × 5</code>
+                  <small>My face, top left. Keep clicking</small>
+                </span>
+              </li>
+            </ul>
+            <section>
+              <h4>Handy</h4>
+              <ul>
+                <li className="util">
+                  <span className="ico">
+                    <Undo2 size={15} />
+                  </span>
+                  <span className="txt">
+                    <code>pivot</code>
+                    <small>
+                      Clears every mode · or <kbd>Shift</kbd>+<kbd>Esc</kbd>
+                    </small>
+                  </span>
+                </li>
+              </ul>
+            </section>
+            <p className="pause-foot">
+              <kbd>Esc</kbd> to close
+            </p>
+          </div>
         </div>
       </div>
     );
+  }
 
   return (
     <>

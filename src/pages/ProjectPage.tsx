@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Carousel, type Slide } from '@/components/gta/Carousel';
 import { ScreenHead } from '@/components/gta/ui';
 import { lightChipLogos, TechIcon, techLabels } from '@/components/site/tech-icons';
 import {
@@ -13,6 +14,7 @@ import {
   subProjects,
 } from '@/data/projects';
 import { caseStudies } from '@/data/caseStudies';
+import { galleryFor } from '@/data/gallery';
 import { areaFor, areaSlug } from '@/data/profile';
 import { sfx } from '@/lib/sfx';
 
@@ -37,6 +39,19 @@ export function ProjectPage() {
   const p = projects[index];
   const study = (slug && caseStudies[slug]) || {};
   const [section, setSection] = useState(0);
+  // The cover first, then any screenshots; one slide or fewer needs no carousel.
+  const shots: Slide[] = p
+    ? [
+        ...(p.youtube
+          ? []
+          : p.video
+            ? [{ kind: 'video' as const, src: p.video }]
+            : p.image
+              ? [{ kind: 'image' as const, src: p.image }]
+              : []),
+        ...(p.youtube ? [] : galleryFor(projectSlug(p)).map((src) => ({ kind: 'image' as const, src }))),
+      ]
+    : [];
   const sectionsRef = useRef<HTMLDivElement>(null);
   const self = p ?? allProjects.find((q) => projectSlug(q) === slug);
   const subs = self ? subProjects(self) : [];
@@ -134,8 +149,12 @@ export function ProjectPage() {
       />
       <div className="body">
         <div className="pp-top">
-          <div className={`pp-media ${p.youtube || p.video || p.image ? '' : 'ready empty'}`}>
-            {p.youtube ? (
+          <div
+            className={`pp-media ${p.youtube || p.video || p.image ? '' : 'ready empty'} ${shots.length > 1 ? 'ready' : ''}`}
+          >
+            {shots.length > 1 ? (
+              <Carousel slides={shots} name={p.headline} />
+            ) : p.youtube ? (
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${p.youtube}`}
                 title={`${p.headline} walkthrough`}

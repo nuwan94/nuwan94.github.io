@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { track } from './track';
 
 const KEY = 'nuwan.progress';
-type Saved = { found: string[]; names: Record<string, string>; visited: string[]; shown: string[] };
+export type Saved = { found: string[]; names: Record<string, string>; visited: string[]; shown: string[] };
 
 let state: Saved = (() => {
   try {

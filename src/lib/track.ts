@@ -20,6 +20,7 @@ export function trackClicks() {
       const href = a.getAttribute('href') ?? '';
       if (/\.(pdf|docx)$/i.test(href)) track('cv-download', { format: href.split('.').pop()!.toLowerCase() });
       else if (href.startsWith('mailto:')) track('email-click');
+      else if (/wa\.me/i.test(href)) track('outbound-click', { site: 'whatsapp' });
       else if (/linkedin\.com/i.test(href)) track('outbound-click', { site: 'linkedin' });
       else if (/github\.com\/nuwan94\/?$/i.test(href)) track('outbound-click', { site: 'github' });
       else if (/thalkotevillas\.com/i.test(href)) track('outbound-click', { site: 'thalkote' });

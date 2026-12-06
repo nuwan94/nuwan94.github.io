@@ -1,4 +1,4 @@
-import type { SyntheticEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { art } from '@/data/art';
 import spotQwiklabs from '@/assets/spotlight-qwiklabs.webp';
@@ -39,6 +39,9 @@ const hireStack: TechIconName[] = ['java', 'springBoot', 'react', 'typescript', 
 import { contactLinks, isExternal } from '@/data/links';
 import { ScreenHead } from './ui';
 import { ReplyNote } from './MyClock';
+import { FitCheck } from './FitCheck';
+import { track } from '@/lib/track';
+import { CareerMap } from './CareerMap';
 
 const spotImages: Record<string, string> = { qwiklabs: spotQwiklabs, azure: spotAzure };
 
@@ -50,6 +53,12 @@ const ready = (e: SyntheticEvent<HTMLElement>) => e.currentTarget.parentElement?
 
 export function Experience() {
   const banner = art('scene-experience');
+  const [params, setParams] = useSearchParams();
+  const map = params.get('view') === 'map';
+  const setView = (v: 'list' | 'map') => {
+    if (v === 'map') track('map-open');
+    setParams(v === 'map' ? { view: 'map' } : {}, { replace: true });
+  };
   return (
     <>
       <ScreenHead
@@ -57,79 +66,93 @@ export function Experience() {
         title="Experience"
         meta={`${roleCount} roles since ${employers.at(-1)!.roles.at(-1)!.start.slice(0, 4)}`}
       />
-      <div className="body">
-        {banner && <img className="banner" src={banner} alt="" />}
-        <div className="missions">
-          {employers.map((e, i) => {
-            const t = tenure(e);
-            return (
-              <div key={e.company} className="slant mission">
-                <div className="in">
-                  <div className="num">{pad(employers.length - i)}</div>
-                  <div>
-                    <h3 className={i % 2 ? 'cyan' : 'pink'}>{e.company}</h3>
-                    <div className="co">{e.location}</div>
-                    <p className="about">{e.about}</p>
-                    <ol className={`steps ${e.roles.length > 1 ? 'multi' : ''}`}>
-                      {e.roles.map((r) => (
-                        <li key={r.start} className="step">
-                          <div className="step-head">
-                            <h4>{r.role}</h4>
-                            {!r.end && <span className="badge live">Current</span>}
-                            <span className="when">
-                              {period(r.start, r.end)} · {duration(r.start, r.end)}
-                            </span>
-                          </div>
-                          {r.bullets.length > 0 && (
-                            <ul className="bullets">
-                              {r.bullets.map((b) => (
-                                <li key={b}>{b}</li>
-                              ))}
-                            </ul>
-                          )}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                  <div className="status">
-                    <div className="dur">{duration(t.start, t.end)}</div>
-                    <div className="when">{period(t.start, t.end)}</div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <section className="recs" aria-labelledby="recs-title">
-          <h3 id="recs-title" className="cyan">
-            What teammates say
-          </h3>
-          <div className="recs-grid">
-            {recommendations.map((r) => (
-              <figure key={r.name} className="slant rec">
-                <div className="in">
-                  <blockquote>{r.quote}</blockquote>
-                  <figcaption>
-                    <b>{r.name}</b>
-                    <small>
-                      {r.role} · {r.relation}
-                    </small>
-                  </figcaption>
-                </div>
-              </figure>
-            ))}
-          </div>
-          <a
-            className="recs-more"
-            href="https://www.linkedin.com/in/nsa94/details/recommendations/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Read them in full on LinkedIn →
-          </a>
-        </section>
+      <div className="viewtoggle" role="tablist" aria-label="Experience view">
+        <button role="tab" aria-selected={!map} className={!map ? 'on' : ''} onClick={() => setView('list')}>
+          List
+        </button>
+        <button role="tab" aria-selected={map} className={map ? 'on' : ''} onClick={() => setView('map')}>
+          Map
+        </button>
       </div>
+      {map ? (
+        <div className="body">
+          <CareerMap />
+        </div>
+      ) : (
+        <div className="body">
+          {banner && <img className="banner" src={banner} alt="" />}
+          <div className="missions">
+            {employers.map((e, i) => {
+              const t = tenure(e);
+              return (
+                <div key={e.company} className="slant mission">
+                  <div className="in">
+                    <div className="num">{pad(employers.length - i)}</div>
+                    <div>
+                      <h3 className={i % 2 ? 'cyan' : 'pink'}>{e.company}</h3>
+                      <div className="co">{e.location}</div>
+                      <p className="about">{e.about}</p>
+                      <ol className={`steps ${e.roles.length > 1 ? 'multi' : ''}`}>
+                        {e.roles.map((r) => (
+                          <li key={r.start} className="step">
+                            <div className="step-head">
+                              <h4>{r.role}</h4>
+                              {!r.end && <span className="badge live">Current</span>}
+                              <span className="when">
+                                {period(r.start, r.end)} · {duration(r.start, r.end)}
+                              </span>
+                            </div>
+                            {r.bullets.length > 0 && (
+                              <ul className="bullets">
+                                {r.bullets.map((b) => (
+                                  <li key={b}>{b}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                    <div className="status">
+                      <div className="dur">{duration(t.start, t.end)}</div>
+                      <div className="when">{period(t.start, t.end)}</div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <section className="recs" aria-labelledby="recs-title">
+            <h3 id="recs-title" className="cyan">
+              What teammates say
+            </h3>
+            <div className="recs-grid">
+              {recommendations.map((r) => (
+                <figure key={r.name} className="slant rec">
+                  <div className="in">
+                    <blockquote>{r.quote}</blockquote>
+                    <figcaption>
+                      <b>{r.name}</b>
+                      <small>
+                        {r.role} · {r.relation}
+                      </small>
+                    </figcaption>
+                  </div>
+                </figure>
+              ))}
+            </div>
+            <a
+              className="recs-more"
+              href="https://www.linkedin.com/in/nsa94/details/recommendations/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Read them in full on LinkedIn →
+            </a>
+          </section>
+        </div>
+      )}
     </>
   );
 }
@@ -448,6 +471,7 @@ export function Projects() {
 }
 
 export function Contact() {
+  const [fit, setFit] = useState(false);
   // Until the Singapore scene is generated, the city panorama stands in.
   const scene = art('scene-singapore') ?? art('city-bg');
   return (
@@ -483,6 +507,11 @@ export function Contact() {
               </dd>
             </div>
           </dl>
+          <button type="button" className="fit-open" onClick={() => setFit(true)}>
+            <b>Is it a fit?</b>
+            <small>Three quick questions, honest answer</small>
+          </button>
+          {fit && <FitCheck onClose={() => setFit(false)} />}
           <ReplyNote />
           <div className="links">
             {[...contactLinks].reverse().map(({ label, href, display, Icon }) => (
