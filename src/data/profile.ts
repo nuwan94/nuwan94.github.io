@@ -115,8 +115,8 @@ export const employers: Employer[] = [
         start: '2026-01',
         end: '2026-10',
         bullets: [
-          'Re-architected core application workflows within a modular monolith to reduce tech debt.',
-          'Provided customer production support, resolving issues across different customer integration patterns.',
+          'Re-architected core application workflows within a PHP modular monolith to reduce tech debt.',
+          'Provided customer production support on the Java Spring Boot integration service, resolving issues across different customer integration patterns.',
           'Used AI coding agents (Claude, Cursor) for around 90% of development, shortening development cycles.',
         ],
       },
@@ -134,7 +134,7 @@ export const employers: Employer[] = [
         end: '2025-12',
         bullets: [
           'Led a team of engineers modernising core warehouse management processes for a system used across 200+ warehouses worldwide.',
-          'Designed REST APIs in Java, Spring Boot and Node.js following Onion Architecture.',
+          'Designed REST APIs in Java and Spring Boot following Onion Architecture, plus an isolated Node.js service for user management across multiple databases.',
           'Built a Backend-for-Frontend proxy layer that aggregates data from multiple core services.',
           'Upgraded the SWMS services from Spring Boot 2 to 3, including the move to Java 17 and from javax to jakarta packages.',
           'Shipped Redux frontend features with 100% unit test coverage, cutting regressions.',

@@ -25,10 +25,10 @@ export const caseStudies: Record<string, CaseStudy> = {
       'Cut+Dry is a B2B e-commerce platform that connects foodservice distributors, restaurants and manufacturers for online ordering, invoicing and payments. I worked on the core platform.',
     roleNote: 'Software Engineer on the core platform, focused on backend architecture and API design.',
     built: [
-      'Re-architected core application workflows inside a modular monolith so the structure is simpler and easier to change',
-      'Refactored backend API contracts built on JPA',
+      'Re-architected core application workflows inside a PHP modular monolith so the structure is simpler and easier to change',
+      'Refactored backend API contracts to cut tech debt and improve performance and maintainability',
       'Worked across the GraphQL layer (Apollo) and the React front end where the contracts meet the UI',
-      'Gave customers production support, resolving issues across different integration patterns',
+      'Gave customers production support on the Java Spring Boot integration service, resolving issues across different integration patterns',
       "Shipped through the team's CircleCI pipelines to AWS",
     ],
     highlights: [
@@ -240,12 +240,6 @@ export const caseStudies: Record<string, CaseStudy> = {
       '**Events through a transactional outbox** and Debezium CDC, so a database write and its event can never disagree',
       '**Database per service** and contract-first OpenAPI APIs',
       'Each choice is recorded as an Architecture Decision Record in the repo',
-    ],
-    architecture: [
-      { label: 'Edge', nodes: ['API gateway', 'Keycloak (OIDC)'] },
-      { label: 'Services', nodes: ['Wizard registry', 'Accounts', 'Ledger', 'Transfers', 'Exchange', 'Vaults'] },
-      { label: 'Events', nodes: ['Outbox → Debezium → Kafka'] },
-      { label: 'Consumers', nodes: ['Fraud detection', 'Notifications'] },
     ],
   },
   devrate: {

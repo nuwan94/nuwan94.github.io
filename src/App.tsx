@@ -5,6 +5,7 @@ import { Contact, Education, Experience, Projects } from '@/components/gta/Secti
 import { Skills } from '@/components/gta/Skills';
 import { Cheats } from '@/components/gta/Cheats';
 import { Achievements } from '@/components/gta/Achievements';
+import { AiPopup } from '@/components/gta/AiPopup';
 import { Recruiter } from '@/pages/Recruiter';
 import { ProjectPage } from '@/pages/ProjectPage';
 
@@ -26,6 +27,7 @@ function App() {
       </Routes>
       <Cheats />
       <Achievements />
+      <AiPopup />
     </div>
   );
 }
