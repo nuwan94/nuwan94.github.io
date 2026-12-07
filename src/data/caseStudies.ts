@@ -25,13 +25,15 @@ export const caseStudies: Record<string, CaseStudy> = {
       'Cut+Dry is a B2B e-commerce platform that connects foodservice distributors, restaurants and manufacturers for online ordering, invoicing and payments. I worked on the core platform.',
     roleNote: 'Software Engineer on the core platform, focused on backend architecture and API design.',
     built: [
-      'Re-architected core application workflows and microservices so the structure is simpler and easier to change',
-      'Refactored backend API contracts built on Spring Boot and JPA',
+      'Re-architected core application workflows inside a modular monolith so the structure is simpler and easier to change',
+      'Refactored backend API contracts built on JPA',
       'Worked across the GraphQL layer (Apollo) and the React front end where the contracts meet the UI',
+      'Gave customers production support, resolving issues across different integration patterns',
       "Shipped through the team's CircleCI pipelines to AWS",
     ],
     highlights: [
-      'Reduced tech debt by reshaping service boundaries and API contracts, not by rewriting from scratch',
+      'Built with AI coding agents (Claude, Cursor) for around 90% of development, which shortened development cycles',
+      'Reduced tech debt by reshaping module boundaries and API contracts, not by rewriting from scratch',
     ],
   },
   'swms-modernization': {

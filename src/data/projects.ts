@@ -72,10 +72,9 @@ const list: Project[] = [
     headline: 'Cut+Dry',
     started: '2026-01',
     description:
-      "Worked on Cut+Dry's core B2B e-commerce platform, connecting foodservice distributors, restaurants, and manufacturers for online ordering, invoicing, and payments. Re-architected core application workflows and refactored backend API contracts to reduce tech debt and improve performance and maintainability.",
+      "Worked on Cut+Dry's core B2B e-commerce platform, connecting foodservice distributors, restaurants, and manufacturers for online ordering, invoicing, and payments. Re-architected core application workflows and refactored backend API contracts to reduce tech debt and improve performance and maintainability. Also gave customers production support across different integration patterns. Around 90% of development was done with AI coding agents, which shortened development cycles.",
     tech: [
       'java',
-      'springBoot',
       'hibernate',
       'react',
       'graphql',
