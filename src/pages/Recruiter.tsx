@@ -7,6 +7,7 @@ import { hireFacts, hireStack } from '@/data/hire';
 import { duration, employers, period, school, tenure } from '@/data/profile';
 import { projects, projectSlug } from '@/data/projects';
 import { track } from '@/lib/track';
+import { OPEN_AI } from '@/components/gta/AiPopup';
 
 const featured = ['Cut+Dry', 'SWMS Modernization', 'Thalkote Villas'];
 
@@ -85,6 +86,11 @@ export function Recruiter() {
           </ul>
           <p className="rc-more">
             <Link to="/experience">Full history and career map →</Link>
+          </p>
+          <p className="rc-more">
+            <button type="button" className="rc-linkbtn" onClick={() => window.dispatchEvent(new Event(OPEN_AI))}>
+              How I work with AI agents →
+            </button>
           </p>
         </section>
 

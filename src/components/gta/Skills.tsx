@@ -10,6 +10,7 @@ import { track } from '@/lib/track';
 import { mentions, rankSkills } from '@/lib/skillText';
 import { useCheat } from '@/lib/cheats';
 import { ArtIcon, ScreenHead } from './ui';
+import { OPEN_AI } from './AiPopup';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -330,6 +331,11 @@ export function Skills() {
                 </span>
                 <h3>{group.title}</h3>
                 <p>{group.sub}</p>
+                {group.title === 'AI Tooling' && (
+                  <button type="button" className="ai-link" onClick={() => window.dispatchEvent(new Event(OPEN_AI))}>
+                    How I work with AI →
+                  </button>
+                )}
               </div>
             </header>
             <ul className="tech-grid">

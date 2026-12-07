@@ -14,6 +14,8 @@ import {
   subProjects,
 } from '@/data/projects';
 import { caseStudies } from '@/data/caseStudies';
+import { architectures } from '@/data/architectures';
+import { ArchDiagram } from '@/components/gta/ArchDiagram';
 import { galleryFor } from '@/data/gallery';
 import { areaFor, areaSlug } from '@/data/profile';
 import { sfx } from '@/lib/sfx';
@@ -38,6 +40,7 @@ export function ProjectPage() {
   const index = projects.findIndex((p) => projectSlug(p) === slug);
   const p = projects[index];
   const study = (slug && caseStudies[slug]) || {};
+  const diagram = slug ? architectures[slug] : undefined;
   const [section, setSection] = useState(0);
   // The cover first, then any screenshots; one slide or fewer needs no carousel.
   const shots: Slide[] = p
@@ -73,7 +76,7 @@ export function ProjectPage() {
     },
     { id: 'highlights', label: 'Highlights', count: study.highlights?.length ?? 0, show: !!study.highlights?.length },
     { id: 'outcome', label: 'Outcome', count: study.outcome?.length ?? 0, show: !!study.outcome?.length },
-    { id: 'architecture', label: 'Architecture', count: 0, show: !!study.architecture },
+    { id: 'architecture', label: 'Architecture', count: 0, show: !!study.architecture || !!diagram },
   ].filter((s) => s.show);
   const current = sections[Math.min(section, sections.length - 1)];
 
@@ -321,7 +324,8 @@ export function ProjectPage() {
                   ))}
                 </ol>
               )}
-              {current.id === 'architecture' && study.architecture && (
+              {current.id === 'architecture' && diagram && <ArchDiagram diagram={diagram} project={p.headline} />}
+              {current.id === 'architecture' && !diagram && study.architecture && (
                 <figure className="pp-arch" aria-label={`${p.headline} architecture`}>
                   <figcaption className="pp-label">Architecture</figcaption>
                   {study.architecture.map((layer, i) => (
