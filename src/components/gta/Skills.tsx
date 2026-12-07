@@ -7,6 +7,7 @@ import { lightChipLogos, TechIcon, techLabels, type TechIconName } from '@/compo
 import { sfx } from '@/lib/sfx';
 import { progress } from '@/lib/progress';
 import { track } from '@/lib/track';
+import { mentions, rankSkills } from '@/lib/skillText';
 import { useCheat } from '@/lib/cheats';
 import { ArtIcon, ScreenHead } from './ui';
 
@@ -112,13 +113,12 @@ const initials = (label: string) =>
 // (by logo tag or by name in the write-up) and the work bullets that mention it.
 function askAbout(label: string) {
   const icon = iconFor.get(label.toLowerCase());
-  const needle = label.toLowerCase();
   const used = projects.filter(
-    (p) => (icon && p.tech.includes(icon)) || `${p.headline} ${p.description}`.toLowerCase().includes(needle),
+    (p) => (icon && p.tech.includes(icon)) || mentions(`${p.headline} ${p.description}`, label),
   );
   const atWork = employers.flatMap((e) =>
     e.roles.flatMap((r) =>
-      r.bullets.filter((b) => b.toLowerCase().includes(needle)).map((b) => ({ company: e.company, role: r.role, b })),
+      r.bullets.filter((b) => mentions(b, label)).map((b) => ({ company: e.company, role: r.role, b })),
     ),
   );
   return { icon, used, atWork, area: areaFor(label) };
@@ -132,7 +132,7 @@ function AskNuwan({ onArea }: { onArea: (title: string) => void }) {
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   const query = q.trim().toLowerCase();
-  const matches = query ? allSkills.filter((t) => t.toLowerCase().includes(query)).slice(0, 8) : [];
+  const matches = rankSkills(allSkills, query);
   const label = picked && matches.includes(picked) ? picked : matches[0];
   const info = label ? askAbout(label) : null;
 
