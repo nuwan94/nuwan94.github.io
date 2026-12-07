@@ -8,6 +8,7 @@ import { useUiFx } from './fx';
 import { MyClock } from './MyClock';
 import { TrophyButton } from './Achievements';
 import { Radio } from './Radio';
+import { Accessibility } from './Accessibility';
 import { useModeText } from '@/lib/modes';
 
 const SITE_TITLE = 'Nuwan Alawatta — Full-Stack Software Engineer';
@@ -124,6 +125,7 @@ export function MainMenu() {
           </button>
           <Radio />
           <TrophyButton />
+          <Accessibility />
           <span className="copy">{t('© 2026 Nuwan Alawatta')}</span>
         </footer>
       </div>

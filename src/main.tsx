@@ -6,6 +6,7 @@ import './styles/gta.css'
 import App from './App.tsx'
 import { boot } from './lib/boot'
 import { trackClicks } from './lib/track'
+import './lib/a11y'
 
 // Belt and braces for browsers that ignore -webkit-user-drag.
 document.addEventListener('dragstart', (e) => {

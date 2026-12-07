@@ -35,6 +35,9 @@ import { ReplyNote } from './MyClock';
 import { FitCheck } from './FitCheck';
 import { track } from '@/lib/track';
 import { CareerMap } from './CareerMap';
+import { ExperienceAsk } from './ExperienceAsk';
+import { expHits, roleKey, skillMatches } from '@/lib/expSearch';
+import { wordPattern } from '@/lib/skillText';
 
 const spotImages: Record<string, string> = { qwiklabs: spotQwiklabs, azure: spotAzure };
 
@@ -48,6 +51,24 @@ export function Experience() {
   const banner = art('scene-experience');
   const [params, setParams] = useSearchParams();
   const map = params.get('view') === 'map';
+  const [q, setQ] = useState('');
+  const [picked, setPicked] = useState<string | null>(null);
+  const matches = skillMatches(q);
+  const label = picked && matches.includes(picked) ? picked : matches[0];
+  const hits = label ? expHits(label) : null;
+  const projectCount = hits ? [...hits.projects.values()].reduce((n, l) => n + l.length, 0) : 0;
+  const summary = hits
+    ? hits.employers.size
+      ? `${label}: ${hits.roles.size} role highlight${hits.roles.size === 1 ? '' : 's'} and ${projectCount} work project${projectCount === 1 ? '' : 's'} across ${hits.employers.size} employer${hits.employers.size === 1 ? '' : 's'}`
+      : hits.others.length
+        ? `${label} is not part of my employer work, but I have used it in ${hits.others.length} other project${hits.others.length === 1 ? '' : 's'}.`
+        : `${label} is not named in my work history. Check the Skills screen.`
+    : '';
+  const mark = (text: string) => {
+    if (!label) return text;
+    const parts = text.split(new RegExp(wordPattern(label), 'i'));
+    return parts.map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
+  };
   const setView = (v: 'list' | 'map') => {
     if (v === 'map') track('map-open');
     setParams(v === 'map' ? { view: 'map' } : {}, { replace: true });
@@ -74,11 +95,22 @@ export function Experience() {
       ) : (
         <div className="body">
           {banner && <img className="banner" src={banner} alt="" />}
+          <ExperienceAsk
+            q={q}
+            setQ={setQ}
+            label={label}
+            setPicked={setPicked}
+            summary={summary}
+            others={hits && !hits.employers.size ? hits.others : []}
+          />
           <div className="missions">
             {employers.map((e, i) => {
               const t = tenure(e);
               return (
-                <div key={e.company} className="slant mission">
+                <div
+                  key={e.company}
+                  className={`slant mission ${hits && hits.employers.size > 0 && !hits.employers.has(e.company) ? 'dim' : ''}`}
+                >
                   <div className="in">
                     <div className="num">{pad(employers.length - i)}</div>
                     <div>
@@ -87,7 +119,10 @@ export function Experience() {
                       <p className="about">{e.about}</p>
                       <ol className={`steps ${e.roles.length > 1 ? 'multi' : ''}`}>
                         {e.roles.map((r) => (
-                          <li key={r.start} className="step">
+                          <li
+                            key={r.start}
+                            className={`step ${hits && e.roles.some((x) => hits.roles.has(roleKey(e.company, x.start))) && !hits.roles.has(roleKey(e.company, r.start)) ? 'dim' : ''}`}
+                          >
                             <div className="step-head">
                               <h4>{r.role}</h4>
                               {!r.end && <span className="badge live">Current</span>}
@@ -98,13 +133,23 @@ export function Experience() {
                             {r.bullets.length > 0 && (
                               <ul className="bullets">
                                 {r.bullets.map((b) => (
-                                  <li key={b}>{b}</li>
+                                  <li key={b}>{mark(b)}</li>
                                 ))}
                               </ul>
                             )}
                           </li>
                         ))}
                       </ol>
+                      {hits?.projects.get(e.company) && (
+                        <p className="exp-proj">
+                          Used in:{' '}
+                          {hits.projects.get(e.company)!.map((p) => (
+                            <Link key={p.headline} to={`/projects/${projectSlug(p)}${p.parent ? '?type=work' : ''}`}>
+                              {p.headline}
+                            </Link>
+                          ))}
+                        </p>
+                      )}
                     </div>
                     <div className="status">
                       <div className="dur">{duration(t.start, t.end)}</div>
