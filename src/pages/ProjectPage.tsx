@@ -42,16 +42,11 @@ export function ProjectPage() {
   const study = (slug && caseStudies[slug]) || {};
   const diagram = slug ? architectures[slug] : undefined;
   const [section, setSection] = useState(0);
-  // The cover first, then any screenshots; one slide or fewer needs no carousel.
+  // The video first, then the cover and any screenshots; one slide or fewer needs no carousel.
   const shots: Slide[] = p
     ? [
-        ...(p.youtube
-          ? []
-          : p.video
-            ? [{ kind: 'video' as const, src: p.video }]
-            : p.image
-              ? [{ kind: 'image' as const, src: p.image }]
-              : []),
+        ...(!p.youtube && p.video ? [{ kind: 'video' as const, src: p.video }] : []),
+        ...(!p.youtube && p.image ? [{ kind: 'image' as const, src: p.image }] : []),
         ...(p.youtube ? [] : galleryFor(projectSlug(p)).map((src) => ({ kind: 'image' as const, src }))),
       ]
     : [];
