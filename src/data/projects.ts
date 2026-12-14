@@ -4,7 +4,11 @@ import swmsVideo from '@/assets/swms-video.mp4';
 import coreUiVideo from '@/assets/coreui-video.mp4';
 import planningPokerVideo from '@/assets/planning-poker-video.mp4';
 import hotelPmsVideo from '@/assets/hotel-pms-video.mp4';
+import qrVideo from '@/assets/qr-registration-video.mp4';
+import taxVideo from '@/assets/tax-simplified-video.mp4';
+import devrateVideo from '@/assets/devrate-video.mp4';
 import ratesVideo from '@/assets/rates-video.mp4';
+import gringottsVideo from '@/assets/gringotts-video.mp4';
 import devtoolsCover from '@/assets/devtools-cover.png';
 import timetableCover from '@/assets/timetable-cover.png';
 import taxCover from '@/assets/tax-cover.png';
@@ -236,6 +240,7 @@ const list: Project[] = [
     tech: ['nextjs', 'react', 'claude'],
     from: 'from-cosmic-blue/22 to-cosmic-purple/16',
     image: taxCover,
+    video: taxVideo,
     link: 'https://tax.nuwan.dev',
   },
   {
@@ -275,6 +280,7 @@ const list: Project[] = [
     ],
     from: 'from-cosmic-purple/22 to-cosmic-blue/16',
     image: gringottsCover,
+    video: gringottsVideo,
     link: 'https://github.com/nuwan94/gringotts',
   },
   {
@@ -304,6 +310,7 @@ const list: Project[] = [
     tech: ['android', 'java', 'nodejs', 'express', 'socketio', 'mysql', 'php'],
     from: 'from-cosmic-purple/22 to-cosmic-blue/16',
     image: qrCover,
+    video: qrVideo,
     link: 'https://github.com/nuwan94/qr-registration-system',
   },
   {
@@ -346,6 +353,7 @@ const list: Project[] = [
     tech: ['python', 'jupyter', 'sonarqube', 'googlecloud', 'git'],
     from: 'from-cosmic-purple/22 to-cosmic-blue/16',
     link: 'https://github.com/devrate/qual-checker',
+    video: devrateVideo,
   },
   // SWMS Modernization sub-projects
   {
