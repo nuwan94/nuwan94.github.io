@@ -5,6 +5,9 @@
 export type Sound =
   'tick' | 'select' | 'whoosh' | 'confirm' | 'off' | 'alert' | 'buzz' | 'luau' | 'ring' | 'mission' | 'pop';
 
+// Overall loudness of every effect (1 = the original, quieter mix).
+const LOUDNESS = 2;
+
 const KEY = 'nuwan.sfx';
 let enabled = (() => {
   try {
@@ -32,7 +35,7 @@ function tone(type: OscillatorType, from: number, to: number, dur: number, gain:
   osc.frequency.setValueAtTime(from, t);
   osc.frequency.exponentialRampToValueAtTime(to, t + dur);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(gain, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(gain * LOUDNESS, t + 0.005);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   osc.connect(g).connect(a.destination);
   osc.start(t);
@@ -55,7 +58,7 @@ function whoosh(dur: number, gain: number) {
   band.frequency.exponentialRampToValueAtTime(2600, t + dur);
   const g = a.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(gain, t + dur * 0.35);
+  g.gain.exponentialRampToValueAtTime(gain * LOUDNESS, t + dur * 0.35);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   src.connect(band).connect(g).connect(a.destination);
   src.start(t);
