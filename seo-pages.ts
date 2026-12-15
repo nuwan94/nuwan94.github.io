@@ -55,14 +55,16 @@ const slug = (headline: string) =>
 function projectPages(root: string): Page[] {
   const src = fs.readFileSync(path.join(root, 'src/data/projects.ts'), 'utf8');
   const re = /headline: (['"])((?:\\.|(?!\1).)*)\1,[\s\S]*?description:\s*(['"])((?:\\.|(?!\3).)*)\3/g;
-  return [...src.matchAll(re)].map((m) => {
-    const headline = m[2].replace(/\\(.)/g, '$1');
-    return {
-      path: `/projects/${slug(headline)}`,
-      title: `${headline} — ${NAME}`,
-      description: m[4].replace(/\\(.)/g, '$1'),
-    };
-  });
+  return [...src.matchAll(re)]
+    .filter((m) => !/\bhidden: true\b/.test(m[0]))
+    .map((m) => {
+      const headline = m[2].replace(/\\(.)/g, '$1');
+      return {
+        path: `/projects/${slug(headline)}`,
+        title: `${headline} — ${NAME}`,
+        description: m[4].replace(/\\(.)/g, '$1'),
+      };
+    });
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
