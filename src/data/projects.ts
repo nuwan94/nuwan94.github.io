@@ -38,6 +38,8 @@ export type Project = {
   statLabel?: string;
   tag: string;
   headline: string;
+  // Kept in the data but left out of every list, page and sitemap entry.
+  hidden?: boolean;
   description: string;
   tech: TechIconName[];
   from: string;
@@ -249,6 +251,7 @@ const list: Project[] = [
     statLabel: 'Lessons, 170+ animated labs',
     tag: 'Side Project',
     headline: 'Interview Notebook',
+    hidden: true,
     started: '2026-11-12',
     description:
       'A ruled-notebook-style site for backend and full-stack interview prep: 110 lessons with replayable animations, 2,000+ interview questions with sample answers, a glossary tooltip on every non-obvious word, search, and read-aloud with word-by-word highlighting.',
@@ -400,7 +403,7 @@ const list: Project[] = [
 ];
 
 // Every project, main ones newest first.
-export const projects = [...list].sort((a, b) => (b.started ?? '').localeCompare(a.started ?? ''));
+export const projects = list.filter((p) => !p.hidden).sort((a, b) => (b.started ?? '').localeCompare(a.started ?? ''));
 
 export const subProjects = (p: Project) => projects.filter((q) => q.parent === p.headline);
 export const parentOf = (p: Project) => projects.find((q) => q.headline === p.parent);
