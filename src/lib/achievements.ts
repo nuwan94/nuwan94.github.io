@@ -54,6 +54,13 @@ export const TROPHIES: Trophy[] = [
     hint: 'Browse a project’s screenshots',
     done: flag('ach-gallery'),
   },
+  {
+    id: 'platinum',
+    group: 'Platinum',
+    title: 'Platinum',
+    hint: 'Earn every other trophy',
+    done: (s) => TROPHIES.filter((t) => t.id !== 'platinum').every((t) => t.done(s)),
+  },
 ];
 
 // Trophies whose own banner already celebrates them, so no extra toast.

@@ -4,14 +4,23 @@ import { HAS_BANNER, TROPHIES, unlockedIds } from '@/lib/achievements';
 import { useFound } from '@/lib/progress';
 import { sfx } from '@/lib/sfx';
 import { track } from '@/lib/track';
+import { PlatinumNote } from './PlatinumNote';
 
 export const OPEN_TROPHIES = 'trophies:open';
 export const OPEN_CHEATS = 'cheats:open';
+
+function markSwap() {
+  const root = document.documentElement;
+  root.setAttribute('data-pause-swap', '');
+  window.setTimeout(() => root.removeAttribute('data-pause-swap'), 500);
+}
 
 // The two pause-menu pages share one header: switch between them, or close.
 export function PauseHeader({ active, onClose }: { active: 'cheats' | 'trophies'; onClose: () => void }) {
   const go = (to: 'cheats' | 'trophies') => {
     if (to === active) return;
+    // Swapping pages shouldn't replay the open animation: that reads as a flash.
+    markSwap();
     onClose();
     window.dispatchEvent(new Event(to === 'cheats' ? OPEN_CHEATS : OPEN_TROPHIES));
   };
@@ -135,6 +144,7 @@ export function Achievements() {
                   <i style={{ width: `${pct * 100}%` }} />
                 </div>
               </div>
+              {done.has('platinum') && <PlatinumNote sent={state.shown.includes('feedback-sent')} />}
               {groups.map(([group, list]) => (
                 <section key={group}>
                   <h4>

@@ -7,7 +7,6 @@ import { tabFor, tabs } from './nav';
 import { useUiFx } from './fx';
 import { MyClock } from './MyClock';
 import { TrophyButton } from './Achievements';
-import { Radio } from './Radio';
 import { Accessibility } from './Accessibility';
 import { useModeText } from '@/lib/modes';
 
@@ -123,7 +122,6 @@ export function MainMenu() {
             Sound {sound ? 'on' : 'off'}
             <kbd>M</kbd>
           </button>
-          <Radio />
           <TrophyButton />
           <Accessibility />
           <span className="copy">{t('© 2026 Nuwan Alawatta')}</span>
