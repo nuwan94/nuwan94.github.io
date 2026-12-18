@@ -1028,6 +1028,32 @@ body {
 .pause .plat-send:disabled { opacity: 0.45; cursor: not-allowed; }
 .pause .plat-done > b { color: #3ce0e8; }
 @media (max-width: 640px) { .pause .plat-row { grid-template-columns: 1fr; } }
+.gta .art-body { min-width: 0; color: #e6e0f5; font-size: 16px; line-height: 1.7; }
+.gta .art-panel .art-body > :first-child { margin-top: 0; }
+.gta .pp-panel .art-body p { max-width: none; margin: 0 0 14px; }
+.gta .art-body h2, .gta .art-body h3, .gta .art-body h4 { margin: 28px 0 8px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; line-height: 1.15; text-transform: uppercase; color: #fff; }
+.gta .art-body h2 { font-size: 28px; }
+.gta .art-body h3 { font-size: 22px; color: var(--cyan); }
+.gta .art-body h4 { font-size: 18px; }
+.gta .art-body p { margin: 0 0 14px; }
+.gta .art-body ul, .gta .art-body ol { margin: 0 0 14px; padding-left: 22px; }
+.gta .art-body ul { list-style: disc; }
+.gta .art-body ol { list-style: decimal; }
+.gta .art-body li { margin-bottom: 6px; }
+.gta .art-body strong { color: #fff; }
+.gta .art-body a { color: var(--cyan); text-decoration: underline; }
+.gta .art-body code { font: 500 0.9em ui-monospace, Consolas, monospace; padding: 1px 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.09); }
+.gta .art-body pre { margin: 0 0 16px; padding: 14px 16px; overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); background: rgba(8, 5, 18, 0.7); line-height: 1.45; }
+.gta .art-body img { float: right; width: 44%; height: auto; margin: 4px 0 16px 26px; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.7); }
+.gta .art-body :is(h2, pre, table, hr) { clear: both; }
+.gta .art-body { display: flow-root; }
+@media (max-width: 800px) { .gta .art-body img { float: none; display: block; width: 100%; margin: 0 0 16px; } }
+.gta .art-body table { width: 100%; margin: 0 0 16px; border-collapse: collapse; }
+.gta .art-body th, .gta .art-body td { padding: 8px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.gta .art-body th { background: rgba(255, 255, 255, 0.06); }
+.gta .art-body blockquote { margin: 0 0 14px; padding: 2px 0 2px 14px; border-left: 3px solid var(--hot); color: #cfc4ea; }
+.gta .art-body hr { margin: 24px 0; border: 0; border-top: 1px solid var(--line); }
+.gta .art-body pre code { padding: 0; background: none; font-size: 13.5px; }
 @keyframes pause-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
 @keyframes pause-row { from { opacity: 0; transform: translateX(-8px); } }
 @media (max-width: 640px) {

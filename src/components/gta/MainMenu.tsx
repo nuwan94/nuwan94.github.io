@@ -60,7 +60,7 @@ export function MainMenu() {
       } else if (key === 'escape') {
         if (pathname === '/') return;
         sfx.play('select');
-        navigate(pathname.startsWith('/projects/') ? '/projects' : '/');
+        navigate(/^\/(projects|articles)\//.test(pathname) ? pathname.slice(0, pathname.lastIndexOf('/')) : '/');
       } else if (key === 'm') {
         sfx.setEnabled(!sfx.enabled);
       }

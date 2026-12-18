@@ -8,6 +8,7 @@ export const tabs = [
   { id: 'experience', label: 'Experience', path: '/experience', title: 'Experience' },
   { id: 'education', label: 'Education', path: '/education', title: 'Education' },
   { id: 'projects', label: 'Projects', path: '/projects', title: 'Projects' },
+  { id: 'articles', label: 'Articles', path: '/articles', title: 'Articles' },
   { id: 'contact', label: 'Contact', path: '/contact', title: 'Contact' },
 ] as const;
 

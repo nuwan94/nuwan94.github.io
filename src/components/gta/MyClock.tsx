@@ -43,14 +43,13 @@ export function MyClock() {
     <div className="side r clock" tabIndex={0} aria-label={`${label}, my time in ${MY_CITY}`}>
       <span className={`presence ${status}`}>
         <i aria-hidden />
-        {label}
-      </span>
-      <span>
-        <b>{formatMyTime(now, { weekday: 'short', month: 'short', day: 'numeric' })}</b>,{' '}
         {formatMyTime(now, { hour: '2-digit', minute: '2-digit' })}
       </span>
       <div className="clock-card" role="tooltip">
         <small>My time in {MY_CITY} · UTC+5:30</small>
+        <span>
+          {label} · {formatMyTime(now, { weekday: 'short', month: 'short', day: 'numeric' })}
+        </span>
         <b>{detail(status, now)}</b>
         {offset && (
           <span>
