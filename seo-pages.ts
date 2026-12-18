@@ -38,6 +38,11 @@ const sections: Page[] = [
       'One-page summary of Nuwan Alawatta for recruiters: role sought, availability, core stack, experience, key projects and how to get in touch.',
   },
   {
+    path: '/articles',
+    title: `Articles — ${NAME}`,
+    description: 'Articles by Nuwan Alawatta on software architecture and web development.',
+  },
+  {
     path: '/contact',
     title: `Contact — ${NAME}`,
     description: 'Get in touch with Nuwan Alawatta by email, LinkedIn or GitHub, or download the CV.',
@@ -49,6 +54,21 @@ const slug = (headline: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+
+// One page per Markdown article, from its frontmatter.
+function articlePages(root: string): Page[] {
+  const dir = path.join(root, 'src/content/articles');
+  return fs.readdirSync(dir).map((file) => {
+    const src = fs.readFileSync(path.join(dir, file), 'utf8');
+    const field = (k: string) =>
+      src.match(new RegExp(`^${k}:\\s*(.*)$`, 'm'))?.[1].trim().replace(/^(['"])(.*)\1$/, '$2') ?? '';
+    return {
+      path: `/articles/${file.replace(/\.md$/, '')}`,
+      title: `${field('title')} — ${NAME}`,
+      description: field('description'),
+    };
+  });
+}
 
 // Reads headline + description pairs straight from the data file, which can't
 // be imported here because it pulls in images and videos.
@@ -97,7 +117,7 @@ export function seoPages(): Plugin {
     },
     closeBundle() {
       const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
-      const pages = [...sections, ...projectPages(root)];
+      const pages = [...sections, ...projectPages(root), ...articlePages(root)];
       for (const page of pages) {
         const file = path.join(outDir, `${page.path.slice(1)}.html`);
         fs.mkdirSync(path.dirname(file), { recursive: true });

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { MainMenu } from '@/components/gta/MainMenu';
 import { Profile } from '@/components/gta/Profile';
@@ -8,6 +9,9 @@ import { Achievements } from '@/components/gta/Achievements';
 import { AiPopup } from '@/components/gta/AiPopup';
 import { Recruiter } from '@/pages/Recruiter';
 import { ProjectPage } from '@/pages/ProjectPage';
+
+// Loaded on demand: the Markdown renderer isn't needed anywhere else.
+const Articles = lazy(() => import('@/pages/Articles').then((m) => ({ default: m.Articles })));
 
 function App() {
   return (
@@ -21,6 +25,17 @@ function App() {
           <Route path="education" element={<Education />} />
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:slug" element={<ProjectPage />} />
+          {['articles', 'articles/:slug'].map((path) => (
+            <Route
+              key={path}
+              path={path}
+              element={
+                <Suspense fallback={null}>
+                  <Articles />
+                </Suspense>
+              }
+            />
+          ))}
           <Route path="contact" element={<Contact />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
