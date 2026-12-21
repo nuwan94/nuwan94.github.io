@@ -1,7 +1,7 @@
 ---
 title: "NPM Supply Chain Attacks: The “Shai-Hulud” of the JavaScript Desert"
 description: "An in-depth look at the Shai-Hulud attack on npm packages and its implications for developers."
-pubDate: "2026-12-02"
+pubDate: "2025-12-02"
 tags: ["npm", "Security", "JavaScript", "Web Development", "Package Management", "Supply Chain Attack", "Shai-Hulud", "Malware", "Cybersecurity"]
 ---
 
