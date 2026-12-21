@@ -166,6 +166,20 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
     outcome: ['Live and free'],
   },
+  'payslip-ledger': {
+    overview:
+      'Payslip Ledger tracks Sri Lankan salary income from payslips, by year of assessment (April to March) or calendar year, across several employers, including ones paid in a foreign currency.',
+    built: [
+      'Overview of take-home pay, gross, APIT and EPF, with a month by month chart',
+      'Payslip PDF import, read on the device, with a field map saved per employer',
+      'Employer currency history, so a change of salary currency never alters past months',
+      'Central Bank of Sri Lanka daily and monthly average rates for 19 currencies, refreshed by a scheduled workflow',
+      'JSON backup and restore',
+    ],
+    highlights: [
+      '**Private by design:** data stays in the browser (IndexedDB) and nothing is uploaded; name and EPF number on a payslip are never stored',
+    ],
+  },
   'tax-simplified': {
     built: [
       'Salary tax and APIT worked out from payslips or a T-10',

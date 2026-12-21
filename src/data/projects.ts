@@ -11,6 +11,7 @@ import ratesVideo from '@/assets/rates-video.mp4';
 import gringottsVideo from '@/assets/gringotts-video.mp4';
 import devtoolsCover from '@/assets/devtools-cover.png';
 import timetableCover from '@/assets/timetable-cover.png';
+import payslipCover from '@/assets/payslip-ledger-cover.webp';
 import taxCover from '@/assets/tax-cover.png';
 import qrCover from '@/assets/qr-registration-cover.jpg';
 import fisCover from '@/assets/fis-cover.jpg';
@@ -244,6 +245,20 @@ const list: Project[] = [
     image: taxCover,
     video: taxVideo,
     link: 'https://tax.nuwan.dev',
+  },
+  {
+    category: 'side',
+    stat: '19',
+    statLabel: 'Currencies with CBSL rates',
+    tag: 'Side Project',
+    headline: 'Payslip Ledger',
+    started: '2026-11-17',
+    description:
+      'A tracker for Sri Lankan salary income from payslips, month by month and by year of assessment, across several employers, including those paid in a foreign currency. Imports payslip PDFs on the device and uses Central Bank exchange rates. Private by design: everything is stored in the browser and nothing is uploaded.',
+    tech: ['react', 'typescript', 'vite', 'githubActions', 'claude'],
+    from: 'from-cosmic-purple/22 to-cosmic-blue/16',
+    image: payslipCover,
+    link: 'https://income.nuwan.dev',
   },
   {
     category: 'side',
