@@ -10,6 +10,8 @@ const preload = (src?: string) =>
     img.src = src;
   });
 
+// index.html hides the loading screen (html.no-boot) on every page but the
+// Profile, and on the Profile too once it has been seen this visit.
 // Runs the loading screen from index.html: a short minimum delay while the
 // fonts and the Profile art load, then a fade. `intro` on <html> plays the
 // Profile page's intro as the loader fades; it is removed once that's done
@@ -18,6 +20,12 @@ export async function boot() {
   const root = document.documentElement;
   const el = document.getElementById('boot');
   if (!el) return;
+  if (root.classList.contains('no-boot')) return el.remove();
+  try {
+    sessionStorage.setItem('nuwan.booted', '1');
+  } catch {
+    // storage blocked: it shows again on the next load
+  }
 
   const minimum = 1800;
   el.style.setProperty('--boot-ms', `${minimum}ms`);

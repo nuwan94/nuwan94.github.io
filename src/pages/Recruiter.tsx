@@ -8,6 +8,7 @@ import { duration, employers, period, school, tenure } from '@/data/profile';
 import { projects, projectSlug } from '@/data/projects';
 import { track } from '@/lib/track';
 import { OPEN_AI } from '@/components/gta/AiPopup';
+import { WorkPassButton } from '@/components/gta/WorkPassButton';
 
 const featured = ['Cut+Dry', 'SWMS Modernization', 'Thalkote Villas'];
 
@@ -66,6 +67,9 @@ export function Recruiter() {
               </span>
             ))}
           </div>
+          <p className="rc-more">
+            <WorkPassButton className="rc-linkbtn">Check Singapore work pass eligibility →</WorkPassButton>
+          </p>
         </section>
 
         <section className="rc-card">

@@ -423,9 +423,15 @@ export const projects = list.filter((p) => !p.hidden).sort((a, b) => (b.started 
 export const subProjects = (p: Project) => projects.filter((q) => q.parent === p.headline);
 export const parentOf = (p: Project) => projects.find((q) => q.headline === p.parent);
 
-// The order projects are shown and browsed in for a filter. Main projects run
-// newest first; in the Work view each one is followed by its sub-projects.
+// Shown before everything else, in this order.
+const featured = ['Cut+Dry', 'SWMS Modernization', 'Thalkote Villas'];
+const rank = (p: Project) => (featured.includes(p.headline) ? featured.indexOf(p.headline) : featured.length);
+
+// The order projects are shown and browsed in for a filter. Featured ones come
+// first, then the rest newest first; in the Work view each one is followed by its sub-projects.
 export const projectList = (type?: ProjectCategory) => {
-  const main = projects.filter((p) => !p.parent && (!type || p.category === type));
+  const main = projects
+    .filter((p) => !p.parent && (!type || p.category === type))
+    .sort((a, b) => rank(a) - rank(b));
   return type === 'work' ? main.flatMap((p) => [p, ...subProjects(p)]) : main;
 };

@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { Link } from 'react-router-dom';
 import { art } from '@/data/art';
 import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from '@/components/site/icons';
 import { techIcons, type TechIconName } from '@/components/site/tech-icons';
@@ -48,7 +49,9 @@ export function Profile() {
                 <h1>Nuwan Alawatta</h1>
               </div>
               <div className="pills">
-                <span className="pill live">{t('Open to roles')}</span>
+                <Link className="pill live" to="/recruiter" title="One-page recruiter summary">
+                  {t('Open to roles')} →
+                </Link>
                 <span className="pill">5+ yrs · Java, Spring Boot, React</span>
               </div>
               <div className={`stats ${comas ? 'comas' : ''}`}>

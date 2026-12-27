@@ -30,7 +30,7 @@ function App() {
               key={path}
               path={path}
               element={
-                <Suspense fallback={null}>
+                <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
                   <Articles />
                 </Suspense>
               }

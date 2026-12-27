@@ -18,7 +18,6 @@ import { useNow } from './nav';
 const detail = (status: Status, now: Date) => {
   const ends = statusEnds(now);
   if (status === 'sleeping') return `Back online in ${duration(ends.getTime() - now.getTime())}`;
-  if (status === 'working') return `At work until ${formatMyTime(ends, { hour: 'numeric', minute: '2-digit' })}`;
   if (status === 'weekend') return 'Replies may be a little slower';
   return 'A good time to reach me';
 };
@@ -72,7 +71,6 @@ export function ReplyNote() {
   }`;
   const text = {
     sleeping: `It's ${mine} for me, so I'm asleep. Expect a reply after ${at}.`,
-    working: `It's ${mine} for me and I'm at work, so I may reply after ${at}.`,
     available: `It's ${mine} for me and I'm around, so now is a good time to reach me.`,
     weekend: `It's ${formatMyTime(now, { weekday: 'long' })} ${mine} for me. It's the weekend, so replies may be a little slower.`,
   }[status];

@@ -6,18 +6,16 @@ export const MY_TZ = 'Asia/Colombo';
 export const MY_CITY = 'Colombo';
 const MY_OFFSET = 330; // UTC+5:30, no daylight saving
 
-export type Status = 'sleeping' | 'working' | 'available' | 'weekend';
+export type Status = 'sleeping' | 'available' | 'weekend';
 
 export const statusLabel: Record<Status, string> = {
   sleeping: 'Sleeping',
-  working: 'Working',
   available: 'Available',
   weekend: 'Weekend',
 };
 
-// Sleep 1 AM – 7 AM every day; work 9 AM – 6 PM Monday to Friday.
+// Sleep 1 AM – 7 AM every day; available the rest of a weekday.
 const SLEEP = [1, 7];
-const WORK = [9, 18];
 
 function local(date: Date) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -35,7 +33,6 @@ export function statusAt(date: Date): Status {
   const { weekday, hour } = local(date);
   if (hour >= SLEEP[0] && hour < SLEEP[1]) return 'sleeping';
   if (weekday === 'Sat' || weekday === 'Sun') return 'weekend';
-  if (hour >= WORK[0] && hour < WORK[1]) return 'working';
   return 'available';
 }
 

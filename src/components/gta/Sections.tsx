@@ -26,13 +26,15 @@ import {
   type Project,
   type ProjectCategory,
 } from '@/data/projects';
-import { lightChipLogos, TechIcon, techLabels } from '@/components/site/tech-icons';
+import { lightChipLogos, TechIcon } from '@/components/site/tech-icons';
 
-import { contactLinks, isExternal } from '@/data/links';
-import { hireFacts, hireStack } from '@/data/hire';
+import { hireFacts } from '@/data/hire';
+import { CardVideo } from './CardVideo';
+import { ContactPhone } from './ContactPhone';
 import { ScreenHead } from './ui';
 import { ReplyNote } from './MyClock';
 import { FitCheck } from './FitCheck';
+import { WorkPassButton } from './WorkPassButton';
 import { track } from '@/lib/track';
 import { CareerMap } from './CareerMap';
 import { ExperienceAsk } from './ExperienceAsk';
@@ -370,11 +372,11 @@ function ProjectCard({ p, n, type }: { p: Project; n: number; type?: ProjectCate
   return (
     <article className="save">
       <Link className="cover" to={to} aria-label={`Open ${p.headline}`} />
-      <div className={`shot ${p.thumb || p.video || p.image ? '' : 'ready empty'}`}>
+      <div className={`shot ${p.thumb ? '' : p.video ? 'ready' : p.image ? '' : 'ready empty'}`}>
         {p.thumb ? (
           <img src={p.thumb} alt="" loading="lazy" onLoad={ready} />
         ) : p.video ? (
-          <video src={p.video} muted loop playsInline autoPlay preload="metadata" onLoadedData={ready} />
+          <CardVideo src={p.video} />
         ) : (
           p.image && <img src={p.image} alt="" loading="lazy" onLoad={ready} />
         )}
@@ -513,66 +515,36 @@ export function Contact() {
   // Until the Singapore scene is generated, the city panorama stands in.
   const scene = art('scene-singapore') ?? art('city-bg');
   return (
-    <>
-      <ScreenHead kicker="Get in touch" title="Contact" />
-      <div className="contact-body">
-        {scene && <img className="scene" src={scene} alt="" />}
-        <div className="next">
-          <span className="badge live" style={{ alignSelf: 'flex-start' }}>
-            Now hiring?
-          </span>
-          {/* Everything a recruiter screens for, on one card. */}
-          <dl className="hire">
-            {hireFacts.map(([term, value]) => (
-              <div key={term}>
-                <dt>{term}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-            <div className="wide">
-              <dt>Core stack</dt>
-              <dd className="stack">
-                {hireStack.map((name) => (
-                  <span
-                    key={name}
-                    className={`logo ${lightChipLogos.has(name) ? 'light' : ''}`}
-                    title={techLabels[name]}
-                  >
-                    <TechIcon name={name} size={18} />
-                    {techLabels[name]}
-                  </span>
-                ))}
-              </dd>
+    <div className="contact-body">
+      {scene && <img className="scene" src={scene} alt="" />}
+      <ContactPhone />
+      <div className="next">
+        <h2>Hit me up</h2>
+        <ReplyNote />
+        {/* What a recruiter screens for, on one card. */}
+        <dl className="hire">
+          {hireFacts.map(([term, value]) => (
+            <div key={term}>
+              <dt>{term}</dt>
+              <dd>{value}</dd>
             </div>
-          </dl>
+          ))}
+        </dl>
+        <div className="tools">
           <button type="button" className="fit-open" onClick={() => setFit(true)}>
             <b>Is it a fit?</b>
             <small>Three quick questions, honest answer</small>
           </button>
-          {fit && <FitCheck onClose={() => setFit(false)} />}
-          <Link className="rc-link" to="/recruiter">
-            One-page recruiter summary →
-          </Link>
-          <ReplyNote />
-          <div className="links">
-            {[...contactLinks].reverse().map(({ label, href, display, Icon }) => (
-              <a
-                key={label}
-                className="slant"
-                href={href}
-                target={isExternal(href) ? '_blank' : undefined}
-                rel={isExternal(href) ? 'noreferrer' : undefined}
-              >
-                <div className="in">
-                  <Icon width={18} height={18} />
-                  {label}
-                  <span>{display}</span>
-                </div>
-              </a>
-            ))}
-          </div>
+          <WorkPassButton className="fit-open">
+            <b>Can you sponsor me?</b>
+            <small>Singapore EP and S Pass check</small>
+          </WorkPassButton>
         </div>
+        {fit && <FitCheck onClose={() => setFit(false)} />}
+        <Link className="rc-link" to="/recruiter">
+          One-page recruiter summary →
+        </Link>
       </div>
-    </>
+    </div>
   );
 }

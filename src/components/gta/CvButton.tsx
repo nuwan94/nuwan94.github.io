@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { FileText, FileType } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { FileText, FileType, UserRoundSearch } from 'lucide-react';
 
 const files = [
   { href: '/Nuwan-Alawatta-CV.pdf', label: 'PDF', note: 'Best for reading and printing', size: '326 KB', Icon: FileText },
@@ -34,7 +35,7 @@ export function CvButton() {
     <div className="cv-wrap" ref={ref}>
       <button className="bigbtn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <b>Download CV</b>
-        <small>Choose PDF or Word</small>
+        <small>PDF, Word or one-page summary</small>
       </button>
       {open && (
         <div className="cv-menu" role="menu" aria-label="CV file type">
@@ -48,6 +49,13 @@ export function CvButton() {
               <em>{size}</em>
             </a>
           ))}
+          <Link role="menuitem" to="/recruiter">
+            <UserRoundSearch width={22} height={22} />
+            <span>
+              <b>Recruiter summary</b>
+              <small>One page, nothing to download</small>
+            </span>
+          </Link>
         </div>
       )}
     </div>
