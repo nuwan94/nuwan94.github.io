@@ -41,12 +41,9 @@
         "sameAs": ["https://github.com/nuwan94", "https://linkedin.com/in/nsa94"]
       }
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500&family=Saira+Condensed:wght@600;700;800&family=Saira:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/saira.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/saira-condensed-800.woff2" />
+    <noscript><style>#boot { display: none !important; }</style></noscript>
     <style>
       /* Loading screen: shown before any JS runs, then src/lib/boot.ts fades it
          out once the fonts and the Profile art have loaded. */
@@ -56,11 +53,11 @@
       #boot.done { opacity: 0; visibility: hidden; pointer-events: none; }
       .boot-inner { display: grid; justify-items: center; gap: 14px; width: min(320px, 80vw); transition: transform 0.5s ease; }
       #boot.done .boot-inner { transform: scale(1.04); }
-      .boot-logo { font: 800 clamp(40px, 7vw, 60px)/0.95 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.01em; animation: boot-fade 0.6s ease both; }
+      .boot-logo { font: 800 clamp(40px, 7vw, 60px)/0.95 'Saira Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.01em; animation: boot-fade 0.3s ease both; }
       .boot-logo span { color: #ff3d8b; }
-      .boot-sub { font-size: 12px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #3ce0e8; animation: boot-fade 0.6s ease 0.15s both; }
+      .boot-sub { font-size: 12px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #3ce0e8; animation: boot-fade 0.3s ease 0.1s both; }
       .boot-bar { width: 100%; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-      .boot-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0.03); background: linear-gradient(90deg, #7b2ff7, #ff1f7a); box-shadow: 0 0 12px #ff1f7a; animation: boot-fill var(--boot-ms, 1.8s) cubic-bezier(0.25, 0.5, 0.35, 1) forwards; }
+      .boot-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0.03); background: linear-gradient(90deg, #7b2ff7, #ff1f7a); box-shadow: 0 0 12px #ff1f7a; animation: boot-fill var(--boot-ms, 0.6s) cubic-bezier(0.25, 0.5, 0.35, 1) forwards; }
       #boot.ready .boot-bar i { animation: none; transform: scaleX(1); transition: transform 0.25s ease; }
       @keyframes boot-fill { to { transform: scaleX(0.9); } }
       @keyframes boot-fade { from { opacity: 0; transform: translateY(6px); } }
@@ -84,6 +81,8 @@
           window.history.replaceState(null, '', l.pathname.slice(0, -1) + decoded + l.hash);
         }
       })(window.location);
+      // The built HTML shows the unfiltered page; wait for the app if there's a filter.
+      if (location.search) document.documentElement.classList.add('has-query');
       // The loading screen is for the first look at the Profile only.
       try {
         if (location.pathname !== '/' || sessionStorage.getItem('nuwan.booted')) document.documentElement.classList.add('no-boot');
@@ -99,7 +98,7 @@
         <div class="boot-bar"><i></i></div>
       </div>
     </div>
-    <div id="root"></div>
+    <div id="root"><!--page--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -27,12 +27,12 @@ export async function boot() {
     // storage blocked: it shows again on the next load
   }
 
-  const minimum = 1800;
+  const minimum = 600;
   el.style.setProperty('--boot-ms', `${minimum}ms`);
 
   const ready = Promise.all([
     document.fonts?.ready,
-    ...['city-bg', 'hero-portrait', 'player-full', 'avatar'].map((name) => preload(art(name))),
+    ...['city-bg', 'hero-portrait', 'player-full', 'avatar-small'].map((name) => preload(art(name))),
   ]);
   // On a slow connection, show the site after 6s anyway.
   await Promise.race([Promise.all([ready, sleep(minimum)]), sleep(6000)]);

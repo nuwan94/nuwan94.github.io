@@ -49,7 +49,7 @@ export function ContactPhone() {
         <b>{formatMyTime(now, { hour: 'numeric', minute: '2-digit' })}</b>
         <span>{MY_CITY}</span>
       </div>
-      <img className="cp-face" src={art('avatar')} alt="" />
+      <img className="cp-face" src={art('avatar-small')} alt="" />
       <h3>Nuwan Alawatta</h3>
       <span className={`presence ${status}`}>
         <i aria-hidden />

@@ -1,18 +1,40 @@
 import type { ReactNode } from 'react';
-import { AppWindow, ClipboardCheck, Cloud, Cpu, Database, FileDown, Gamepad2, Map, Server, type LucideIcon } from 'lucide-react';
+import {
+  AppWindow,
+  ClipboardCheck,
+  Cloud,
+  Cpu,
+  Database,
+  FileDown,
+  Gamepad2,
+  Map,
+  Server,
+  type LucideIcon,
+} from 'lucide-react';
 import { art } from '@/data/art';
 import type { Accent } from '@/data/profile';
 import { useModeText } from '@/lib/modes';
 
 // Heading row at the top of each menu screen.
-export function ScreenHead({ kicker, title, meta }: { kicker: ReactNode; title: ReactNode; meta?: ReactNode }) {
+// `as` drops it to an h2 where the page has its own h1.
+export function ScreenHead({
+  kicker,
+  title,
+  meta,
+  as: Heading = 'h1',
+}: {
+  kicker: ReactNode;
+  title: ReactNode;
+  meta?: ReactNode;
+  as?: 'h1' | 'h2';
+}) {
   const t = useModeText();
   if (typeof kicker === 'string') kicker = t(kicker);
   return (
     <header className="screen-head">
       <div>
         <small>{kicker}</small>
-        <h2>{title}</h2>
+        <Heading>{title}</Heading>
       </div>
       {meta && <span className="meta">{meta}</span>}
     </header>

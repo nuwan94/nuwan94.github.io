@@ -19,7 +19,11 @@ export function MainMenu() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const tab = tabFor(pathname);
-  const sound = useSyncExternalStore(sfx.subscribe, () => sfx.enabled);
+  const sound = useSyncExternalStore(
+    sfx.subscribe,
+    () => sfx.enabled,
+    () => true,
+  );
   const screenRef = useRef<HTMLDivElement>(null);
   const t = useModeText();
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -74,7 +78,7 @@ export function MainMenu() {
       <div className="frame main">
         <header className="bar menubar">
           <Link to="/" className="brand" aria-label="nuwan.dev, back to profile">
-            <img src={art('avatar')} alt="" />
+            <img src={art('avatar-small')} alt="" />
             <span>
               <b>nuwan</b>.dev
             </span>

@@ -62,6 +62,11 @@ export function MyClock() {
 
 // Contact screen: when to expect a reply, in the visitor's own time too.
 export function ReplyNote() {
+  // No time or status in the built HTML: it would be the time of the build.
+  return import.meta.env.SSR ? <p className="reply-note">&nbsp;</p> : <LiveReplyNote />;
+}
+
+function LiveReplyNote() {
   const now = useNow(30_000);
   const status = statusAt(now);
   const mine = formatMyTime(now, { hour: 'numeric', minute: '2-digit' });

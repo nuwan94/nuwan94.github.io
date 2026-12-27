@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Plugin } from 'vite';
+import { pathToFileURL } from 'node:url';
+import { build, type Plugin } from 'vite';
 
 const SITE = 'https://nuwan.dev';
 const NAME = 'Nuwan Alawatta';
 
-type Page = { path: string; title: string; description: string };
+// date: set on articles. image: public/og/<name>.jpg, made by scripts/og.ts.
+type Page = { path: string; title: string; description: string; date?: string };
 
 const sections: Page[] = [
   {
@@ -56,16 +58,20 @@ const slug = (headline: string) =>
     .replace(/^-|-$/g, '');
 
 // One page per Markdown article, from its frontmatter.
-function articlePages(root: string): Page[] {
+export function articlePages(root: string): Page[] {
   const dir = path.join(root, 'src/content/articles');
   return fs.readdirSync(dir).map((file) => {
     const src = fs.readFileSync(path.join(dir, file), 'utf8');
     const field = (k: string) =>
-      src.match(new RegExp(`^${k}:\\s*(.*)$`, 'm'))?.[1].trim().replace(/^(['"])(.*)\1$/, '$2') ?? '';
+      src
+        .match(new RegExp(`^${k}:\\s*(.*)$`, 'm'))?.[1]
+        .trim()
+        .replace(/^(['"])(.*)\1$/, '$2') ?? '';
     return {
       path: `/articles/${file.replace(/\.md$/, '')}`,
       title: `${field('title')} — ${NAME}`,
       description: field('description'),
+      date: field('pubDate'),
     };
   });
 }
@@ -89,10 +95,28 @@ function projectPages(root: string): Page[] {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-function render(html: string, page: Page) {
+// /projects/cut-dry -> projects-cut-dry.jpg
+export const previewName = (page: string) => `${page.slice(1).replaceAll('/', '-')}.jpg`;
+
+// The page's own HTML goes where index.html has <!--page-->.
+const fill = (html: string, body: string) =>
+  html.replace('<div id="root"><!--page--></div>', () => `<div id="root" data-static>${body}</div>`);
+
+function render(html: string, page: Page, hasPreview: boolean) {
   const url = `${SITE}${page.path}`;
   const title = esc(page.title);
   const desc = esc(page.description.length > 300 ? `${page.description.slice(0, 297)}…` : page.description);
+  if (hasPreview) {
+    html = html
+      .replaceAll(`${SITE}/og-image.jpg" />`, `${SITE}/og/${previewName(page.path)}" />`)
+      .replace(/(<meta property="og:image:alt" content=")[^"]*/, `$1${title}`);
+  }
+  if (page.date) {
+    html = html.replace(
+      '<meta property="og:type" content="website" />',
+      `<meta property="og:type" content="article" />\n    <meta property="article:published_time" content="${esc(page.date)}" />`,
+    );
+  }
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
     .replace(/(<meta (?:name|property)="(?:og:|twitter:)?title" content=")[^"]*/g, `$1${title}`)
@@ -101,28 +125,47 @@ function render(html: string, page: Page) {
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`);
 }
 
+// Builds src/static.tsx for Node and returns its renderPage.
+async function staticRenderer(root: string): Promise<(path: string) => Promise<string>> {
+  const dir = path.join(root, 'node_modules/.static');
+  await build({
+    root,
+    logLevel: 'warn',
+    build: { ssr: 'src/static.tsx', outDir: dir, emptyOutDir: true, copyPublicDir: false },
+  });
+  const file = fs.readdirSync(dir).find((f) => /^static\.m?js$/.test(f))!;
+  return (await import(`${pathToFileURL(path.join(dir, file)).href}?t=${Date.now()}`)).renderPage;
+}
+
 // After the build, writes a copy of index.html for every route (skills.html,
 // projects/cut-dry.html, ...) with its own title, description and canonical URL,
-// so GitHub Pages serves each with a 200 and crawlers see the right tags. Also
+// link preview and content,
+// so GitHub Pages serves each with a 200 and crawlers can read it without JavaScript. Also
 // writes sitemap.xml.
 export function seoPages(): Plugin {
   let root = '';
   let outDir = '';
+  let ssr = false;
   return {
     name: 'seo-pages',
     apply: 'build',
     configResolved(config) {
       root = config.root;
+      ssr = Boolean(config.build.ssr);
       outDir = path.resolve(config.root, config.build.outDir);
     },
-    closeBundle() {
+    async closeBundle() {
+      if (ssr) return; // the nested build below
       const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+      const renderPage = await staticRenderer(root);
       const pages = [...sections, ...projectPages(root), ...articlePages(root)];
       for (const page of pages) {
         const file = path.join(outDir, `${page.path.slice(1)}.html`);
         fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, render(html, page));
+        const preview = fs.existsSync(path.join(root, 'public/og', previewName(page.path)));
+        fs.writeFileSync(file, fill(render(html, page, preview), await renderPage(page.path)));
       }
+      fs.writeFileSync(path.join(outDir, 'index.html'), fill(html, await renderPage('/')));
       const today = new Date().toISOString().slice(0, 10);
       const urls = ['/', ...pages.map((p) => p.path)]
         .map((p) => `  <url><loc>${SITE}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod></url>`)

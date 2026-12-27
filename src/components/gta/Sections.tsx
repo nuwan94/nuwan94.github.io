@@ -376,7 +376,7 @@ function ProjectCard({ p, n, type }: { p: Project; n: number; type?: ProjectCate
         {p.thumb ? (
           <img src={p.thumb} alt="" loading="lazy" onLoad={ready} />
         ) : p.video ? (
-          <CardVideo src={p.video} />
+          <CardVideo src={p.video} eager={n <= 3} />
         ) : (
           p.image && <img src={p.image} alt="" loading="lazy" onLoad={ready} />
         )}
@@ -519,7 +519,7 @@ export function Contact() {
       {scene && <img className="scene" src={scene} alt="" />}
       <ContactPhone />
       <div className="next">
-        <h2>Hit me up</h2>
+        <h1>Hit me up</h1>
         <ReplyNote />
         {/* What a recruiter screens for, on one card. */}
         <dl className="hire">

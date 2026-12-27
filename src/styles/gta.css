@@ -84,7 +84,7 @@ body {
   .view { min-height: 100%; display: flex; flex-direction: column; animation: view-in 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .screen-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px; padding: 26px 28px 0; }
   .screen-head small { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--soft); }
-  .screen-head h2 { margin: 2px 0 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 46px; line-height: 1; text-transform: uppercase; }
+  .screen-head :is(h1, h2) { margin: 2px 0 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 46px; line-height: 1; text-transform: uppercase; }
   .screen-head .meta { font-size: 14px; color: var(--soft); padding-bottom: 6px; }
   .screen-head .back { margin-bottom: 10px; letter-spacing: 0.04em; }
   .hints { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 11px 24px; font-size: 13px; color: var(--soft); background: rgba(20, 14, 38, 0.6); border-top: 1px solid var(--line); }
@@ -431,6 +431,8 @@ body {
   .save:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(255, 31, 122, 0.5), 0 20px 40px -12px rgba(255, 31, 122, 0.35); }
   .shot { position: relative; aspect-ratio: 16 / 9; background: #120c22; }
   .shot img, .shot video { width: 100%; height: 100%; object-fit: cover; }
+  .shot video { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s; }
+  .shot video.on { opacity: 1; }
   .slot { position: absolute; left: 12px; top: 12px; font-family: 'Saira Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.14em; padding: 4px 10px; border-radius: 4px; background: rgba(20, 14, 38, 0.8); border: 1px solid var(--line); }
   .shot .stat { position: absolute; right: 12px; bottom: 10px; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 26px; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
   .save .meta { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
@@ -438,7 +440,8 @@ body {
   .save .tag { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cyan); }
   .save p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #d4cbe9; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .save .go { margin-top: auto; padding-top: 10px; display: flex; gap: 14px; font-size: 13px; font-weight: 600; }
-  .save .go a { position: relative; z-index: 2; color: var(--hot); }
+  .save .go a { position: relative; z-index: 2; padding: 4px 0; color: var(--hot); }
+  .filters-note a { text-decoration: underline; text-underline-offset: 3px; }
   .save .go a:hover { text-decoration: underline; }
   /* the whole card opens the save; the demo link sits above this layer */
   .save .cover { position: absolute; inset: 0; z-index: 1; }
@@ -458,7 +461,7 @@ body {
   .save .logos { display: flex; gap: 5px; }
   .save .logos .logo { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: rgba(10, 6, 22, 0.55); }
   .save .logos .logo.light { background: #f3eefc; }
-  .save .subs-note { position: relative; z-index: 2; font-size: 12.5px; font-weight: 600; color: var(--cyan); }
+  .save .subs-note { padding: 3px 0; position: relative; z-index: 2; font-size: 12.5px; font-weight: 600; color: var(--cyan); }
   .save .subs-note:hover { text-decoration: underline; }
 
   /* ---------- contact ---------- */
@@ -493,7 +496,7 @@ body {
   .next { min-width: 0; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
   .next .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .next .rc-link { align-self: flex-start; }
-  .next h2 { margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 56px; line-height: 0.95; text-transform: uppercase; }
+  .next h1 { margin: 0; font-family: 'Saira Condensed', sans-serif; font-weight: 800; font-size: 56px; line-height: 0.95; text-transform: uppercase; }
   .next p { margin: 0; color: #e6e0f5; line-height: 1.55; }
   .fit-open { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 16px; border-radius: 12px; border: 1px dashed rgba(60, 224, 232, 0.55); background: rgba(60, 224, 232, 0.07); color: #fff; text-align: left; transition: background 0.2s, border-color 0.2s; }
   .fit-open:hover { background: rgba(60, 224, 232, 0.15); border-color: var(--cyan); }
@@ -733,13 +736,13 @@ body {
     .status { text-align: left; }
     .contact-body { padding: 18px 16px 24px; }
     .next .tools { grid-template-columns: 1fr; }
-    .next h2 { font-size: 40px; }
+    .next h1 { font-size: 40px; }
     .hexrow .hex { --s: 96px; }
     .cert-stats { grid-template-columns: repeat(2, 1fr); }
     .degree .in { padding: 22px 18px; }
     .tab { padding: 7px 10px; font-size: 15px; }
     .screen-head { padding: 18px 16px 0; }
-    .screen-head h2 { font-size: 34px; }
+    .screen-head :is(h1, h2) { font-size: 34px; }
     .clock { display: none; }
     .hints { padding: 10px 14px; }
     .pp-nav { grid-template-columns: 1fr; }
@@ -834,7 +837,7 @@ body {
 /* hooli: corporate mode */
 :root.cheat-synergy .gta .brand span { font-size: 0; }
 :root.cheat-synergy .gta .brand span::after { content: var(--brand-alt, ''); font-size: 26px; font-weight: 700; letter-spacing: 0.02em; background: linear-gradient(90deg, #4285f4, #ea4335, #fbbc05, #34a853); -webkit-background-clip: text; background-clip: text; color: transparent; }
-:root.cheat-synergy .gta .screen-head h2::after { content: '™'; font-size: 0.45em; vertical-align: super; margin-left: 4px; }
+:root.cheat-synergy .gta .screen-head :is(h1, h2)::after { content: '™'; font-size: 0.45em; vertical-align: super; margin-left: 4px; }
 
 /* bachmanity: tiki luau. Warm the whole palette towards sunset; media is
    turned back. */
@@ -981,6 +984,11 @@ body {
   0% { box-shadow: 0 0 0 0 rgba(60, 224, 232, 0.7); }
   100% { box-shadow: 0 0 0 9px rgba(60, 224, 232, 0); }
 }
+/* ---------- built HTML (src/static.tsx), before the app takes over ---------- */
+#root[data-static] :is(.clock, .presence, .cp-bar) { visibility: hidden; }
+#root[data-static] :is(.view, .view *), .first-paint .view { animation: none !important; }
+.has-query #root[data-static] { visibility: hidden; }
+
 @keyframes shimmer {
   to { background-position: -300% 0; }
 }
@@ -1300,13 +1308,13 @@ body {
     .status { text-align: left; }
     .contact-body { padding: 18px 16px 24px; }
     .next .tools { grid-template-columns: 1fr; }
-    .next h2 { font-size: 40px; }
+    .next h1 { font-size: 40px; }
     .hexrow .hex { --s: 96px; }
     .cert-stats { grid-template-columns: repeat(2, 1fr); }
     .degree .in { padding: 22px 18px; }
     .tab { padding: 7px 10px; font-size: 15px; }
     .screen-head { padding: 18px 16px 0; }
-    .screen-head h2 { font-size: 34px; }
+    .screen-head :is(h1, h2) { font-size: 34px; }
     .clock { display: none; }
     .hints { padding: 10px 14px; }
     .pp-nav { grid-template-columns: 1fr; }
@@ -1371,4 +1379,12 @@ body {
 @media (max-width: 700px) {
   .gta .arch { padding: 16px 14px 18px; }
   .gta .arch-layer { grid-template-columns: 1fr; gap: 6px; }
+}
+
+/* The film grain and the blur behind the panels are barely visible on a phone
+   but slow to draw there, so phones go without. */
+@media (max-width: 760px) {
+  .gta::after { display: none; }
+  .gta :is(.frame, .menubar, .rc-card) { backdrop-filter: none; }
+  .gta .menubar { background: #160f2a; }
 }

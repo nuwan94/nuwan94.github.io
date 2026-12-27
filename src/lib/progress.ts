@@ -58,4 +58,9 @@ export const progress = {
   },
 };
 
-export const useFound = () => useSyncExternalStore(progress.subscribe, () => state);
+export const useFound = () =>
+  useSyncExternalStore(
+    progress.subscribe,
+    () => state,
+    () => state,
+  );

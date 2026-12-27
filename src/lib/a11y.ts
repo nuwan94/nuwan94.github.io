@@ -23,6 +23,7 @@ let state: A11y = (() => {
 const listeners = new Set<() => void>();
 
 const apply = () => {
+  if (typeof document === 'undefined') return; // the build's static render
   const root = document.documentElement.classList;
   root.toggle('a11y-reduce-motion', state.reduceMotion);
   root.toggle('a11y-contrast', state.contrast);
@@ -56,4 +57,9 @@ export const a11y = {
   },
 };
 
-export const useA11y = () => useSyncExternalStore(a11y.subscribe, () => state);
+export const useA11y = () =>
+  useSyncExternalStore(
+    a11y.subscribe,
+    () => state,
+    () => state,
+  );

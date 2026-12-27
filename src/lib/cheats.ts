@@ -61,4 +61,9 @@ export const cheats = {
   },
 };
 
-export const useCheat = (f: Flag) => useSyncExternalStore(cheats.subscribe, () => cheats.get(f));
+export const useCheat = (f: Flag) =>
+  useSyncExternalStore(
+    cheats.subscribe,
+    () => cheats.get(f),
+    () => false,
+  );

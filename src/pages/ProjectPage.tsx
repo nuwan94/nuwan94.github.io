@@ -119,6 +119,7 @@ export function ProjectPage() {
   return (
     <>
       <ScreenHead
+        as="h2"
         kicker={
           <Link className="back" to={`/projects${query}`}>
             ← {type ? `${categoryLabel(type).replace(/ projects$/i, '')} projects` : 'All projects'}
