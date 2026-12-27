@@ -83,9 +83,10 @@
       })(window.location);
       // The built HTML shows the unfiltered page; wait for the app if there's a filter.
       if (location.search) document.documentElement.classList.add('has-query');
-      // The loading screen is for the first look at the Profile only.
+      // The loading screen is for the first look at the Profile only, and not on
+      // phones, where it would only delay a page that is already here.
       try {
-        if (location.pathname !== '/' || sessionStorage.getItem('nuwan.booted')) document.documentElement.classList.add('no-boot');
+        if (location.pathname !== '/' || matchMedia('(max-width: 760px)').matches || sessionStorage.getItem('nuwan.booted')) document.documentElement.classList.add('no-boot');
       } catch (e) {}
     </script>
     <script defer src="https://cloud.umami.is/script.js" data-website-id="b5b7d2f8-9b80-49ba-a366-24f03dbd1eb7" data-domains="nuwan.dev"></script>

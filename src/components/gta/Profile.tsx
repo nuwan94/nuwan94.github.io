@@ -9,6 +9,9 @@ import { CvButton } from './CvButton';
 import { useModeText } from '@/lib/modes';
 import { useCheat } from '@/lib/cheats';
 
+// Phones get smaller copies of the art.
+const PHONE = '(max-width: 760px)';
+
 // Logos that burst out around the portrait once on load, then fade.
 // x/y: where each lands, in % of the portrait area from its centre.
 const burst: { icon: TechIconName; x: number; y: number; r: number }[] = [
@@ -37,11 +40,16 @@ export function Profile() {
 
   return (
     <div className="hero-body">
-      {city && <img className="city" src={city} alt="" />}
+      {city && (
+        <picture>
+          <source media={PHONE} srcSet={art('city-bg-small')} />
+          <img className="city" src={city} alt="" />
+        </picture>
+      )}
 
       <div className="left">
         <div className="idcard-wrap">
-          <img className="player" src={art('player-full')} alt="" />
+          <img className="player" src={art('player-full')} alt="" loading="lazy" />
           <div className="slant idcard glow-pink">
             <div className="in">
               <div>
@@ -155,7 +163,15 @@ export function Profile() {
             />
           ))}
         </div>
-        <img className="portrait" src={art('hero-portrait')} alt="Illustrated portrait of Nuwan holding a keyboard" />
+        <picture>
+          <source media={PHONE} srcSet={art('hero-portrait-small')} />
+          <img
+            className="portrait"
+            src={art('hero-portrait')}
+            alt="Illustrated portrait of Nuwan holding a keyboard"
+            fetchPriority="high"
+          />
+        </picture>
       </div>
     </div>
   );
