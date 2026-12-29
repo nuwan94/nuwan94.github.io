@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, FileType, UserRoundSearch } from 'lucide-react';
+import { UserRoundSearch } from 'lucide-react';
+import { MailIcon, WhatsAppIcon } from '@/components/site/icons';
+import { cvRequest, isExternal } from '@/data/links';
+import { track } from '@/lib/track';
 
-const files = [
-  { href: '/Nuwan-Alawatta-CV.pdf', label: 'PDF', note: 'Best for reading and printing', size: '326 KB', Icon: FileText },
-  { href: '/Nuwan-Alawatta-CV.docx', label: 'Word (.docx)', note: 'Editable, for job portals', size: '32 KB', Icon: FileType },
+const ways = [
+  { by: 'email', href: cvRequest.email, label: 'By email', Icon: MailIcon },
+  { by: 'whatsapp', href: cvRequest.whatsapp, label: 'On WhatsApp', Icon: WhatsAppIcon },
 ];
 
-// "Download CV" opens a small menu to pick the file type.
+// "Request CV" opens a small menu to pick how to ask for it.
 export function CvButton() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -34,26 +37,35 @@ export function CvButton() {
   return (
     <div className="cv-wrap" ref={ref}>
       <button className="bigbtn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <b>Download CV</b>
-        <small>PDF, Word or one-page summary</small>
+        <b>Request CV</b>
+        <small>Email, WhatsApp or summary</small>
       </button>
       {open && (
-        <div className="cv-menu" role="menu" aria-label="CV file type">
-          {files.map(({ href, label, note, size, Icon }) => (
-            <a key={href} role="menuitem" href={href} download onClick={() => setOpen(false)}>
+        <div className="cv-menu" role="menu" aria-label="Request my CV">
+          {ways.map(({ by, href, label, Icon }) => (
+            <a
+              key={by}
+              role="menuitem"
+              href={href}
+              target={isExternal(href) ? '_blank' : undefined}
+              rel={isExternal(href) ? 'noreferrer' : undefined}
+              onClick={() => {
+                track('cv-request', { by });
+                setOpen(false);
+              }}
+            >
               <Icon width={22} height={22} />
               <span>
                 <b>{label}</b>
-                <small>{note}</small>
+                <small>Opens with the message written</small>
               </span>
-              <em>{size}</em>
             </a>
           ))}
           <Link role="menuitem" to="/recruiter">
             <UserRoundSearch width={22} height={22} />
             <span>
               <b>Recruiter summary</b>
-              <small>One page, nothing to download</small>
+              <small>One page, no need to ask</small>
             </span>
           </Link>
         </div>

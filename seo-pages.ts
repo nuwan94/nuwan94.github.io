@@ -47,7 +47,7 @@ const sections: Page[] = [
   {
     path: '/contact',
     title: `Contact — ${NAME}`,
-    description: 'Get in touch with Nuwan Alawatta by email, LinkedIn or GitHub, or download the CV.',
+    description: 'Get in touch with Nuwan Alawatta by email, LinkedIn or GitHub, or request the CV.',
   },
 ];
 

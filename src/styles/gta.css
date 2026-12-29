@@ -218,7 +218,6 @@ body {
   .cv-menu span { flex: 1; display: grid; }
   .cv-menu b { font-size: 15px; font-weight: 600; }
   .cv-menu small { font-size: 12px; color: var(--soft); }
-  .cv-menu em { font-style: normal; font-size: 12px; color: var(--cyan); }
   .act { display: grid; place-items: center; min-height: 62px; padding: 0 26px; border-radius: 10px; font: 800 24px 'Saira Condensed', sans-serif; letter-spacing: 0.02em; color: #fff; transition: filter 0.2s, border-color 0.2s; }
   .act.contact { background: linear-gradient(90deg, #ff0a54, #ff1f7a 55%, #b026d6); box-shadow: 0 0 30px rgba(255, 31, 122, 0.45); }
   .act.contact:hover { filter: brightness(1.12); }

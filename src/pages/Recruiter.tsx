@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Printer } from 'lucide-react';
+import { Printer } from 'lucide-react';
+import { MailIcon, WhatsAppIcon } from '@/components/site/icons';
 import { lightChipLogos, TechIcon, techLabels } from '@/components/site/tech-icons';
-import { contactLinks, isExternal } from '@/data/links';
+import { contactLinks, cvRequest, isExternal } from '@/data/links';
 import { hireFacts, hireStack } from '@/data/hire';
 import { duration, employers, period, school, tenure } from '@/data/profile';
 import { projects, projectSlug } from '@/data/projects';
@@ -36,11 +37,17 @@ export function Recruiter() {
           <p>Full-Stack Software Engineer · Java, Spring Boot, React · Sri Lanka</p>
         </div>
         <div className="rc-actions">
-          <a className="rc-btn primary" href="/Nuwan-Alawatta-CV.pdf" download>
-            <Download width={16} height={16} /> CV (PDF)
+          <a className="rc-btn primary" href={cvRequest.email} onClick={() => track('cv-request', { by: 'email' })}>
+            <MailIcon width={16} height={16} /> Request CV
           </a>
-          <a className="rc-btn" href="/Nuwan-Alawatta-CV.docx" download>
-            <Download width={16} height={16} /> CV (Word)
+          <a
+            className="rc-btn"
+            href={cvRequest.whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => track('cv-request', { by: 'whatsapp' })}
+          >
+            <WhatsAppIcon width={16} height={16} /> Request on WhatsApp
           </a>
           <button type="button" className="rc-btn" onClick={() => window.print()}>
             <Printer width={16} height={16} /> Print

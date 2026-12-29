@@ -15,4 +15,16 @@ export const contactLinks: ContactLink[] = [
   { label: 'Email', href: 'mailto:nuwansalawatta@gmail.com', display: 'nuwansalawatta@gmail.com', Icon: MailIcon },
 ];
 
+const hrefOf = (label: string) => contactLinks.find((l) => l.label === label)!.href;
+const cvMessage = encodeURIComponent(
+  'Hi Nuwan, I found your site and would like to see your CV.\n\nName:\nCompany:\nRole:\n',
+);
+
+// The CV is sent on request instead of being public. Each opens the visitor's
+// own app with the request already written.
+export const cvRequest = {
+  whatsapp: `${hrefOf('WhatsApp')}?text=${cvMessage}`,
+  email: `${hrefOf('Email')}?subject=${encodeURIComponent('CV request')}&body=${cvMessage}`,
+};
+
 export const isExternal = (href: string) => href.startsWith('http');

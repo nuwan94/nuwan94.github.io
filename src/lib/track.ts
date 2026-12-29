@@ -18,8 +18,7 @@ export function trackClicks() {
       const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null;
       if (!a) return;
       const href = a.getAttribute('href') ?? '';
-      if (/\.(pdf|docx)$/i.test(href)) track('cv-download', { format: href.split('.').pop()!.toLowerCase() });
-      else if (href.startsWith('mailto:')) track('email-click');
+      if (href.startsWith('mailto:')) track('email-click');
       else if (/wa\.me/i.test(href)) track('outbound-click', { site: 'whatsapp' });
       else if (/linkedin\.com/i.test(href)) track('outbound-click', { site: 'linkedin' });
       else if (/github\.com\/nuwan94\/?$/i.test(href)) track('outbound-click', { site: 'github' });
