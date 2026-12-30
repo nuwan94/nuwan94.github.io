@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Printer } from 'lucide-react';
+import { CalendarDays, Printer } from 'lucide-react';
 import { MailIcon, WhatsAppIcon } from '@/components/site/icons';
 import { lightChipLogos, TechIcon, techLabels } from '@/components/site/tech-icons';
 import { contactLinks, cvRequest, isExternal } from '@/data/links';
@@ -9,6 +9,7 @@ import { duration, employers, period, school, tenure } from '@/data/profile';
 import { projects, projectSlug } from '@/data/projects';
 import { track } from '@/lib/track';
 import { OPEN_AI } from '@/components/gta/AiPopup';
+import { BookCallButton } from '@/components/gta/BookCall';
 import { WorkPassButton } from '@/components/gta/WorkPassButton';
 
 const featured = ['Cut+Dry', 'SWMS Modernization', 'Thalkote Villas'];
@@ -49,6 +50,9 @@ export function Recruiter() {
           >
             <WhatsAppIcon width={16} height={16} /> Request on WhatsApp
           </a>
+          <BookCallButton className="rc-btn">
+            <CalendarDays width={16} height={16} /> Book a call
+          </BookCallButton>
           <button type="button" className="rc-btn" onClick={() => window.print()}>
             <Printer width={16} height={16} /> Print
           </button>

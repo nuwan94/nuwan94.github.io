@@ -27,4 +27,6 @@ export const cvRequest = {
   email: `${hrefOf('Email')}?subject=${encodeURIComponent('CV request')}&body=${cvMessage}`,
 };
 
+export const callLink = (minutes: 15 | 30) => `https://cal.com/nuwan-alawatta-a5782r/${minutes}min`;
+
 export const isExternal = (href: string) => href.startsWith('http');

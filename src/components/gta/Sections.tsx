@@ -33,8 +33,6 @@ import { CardVideo } from './CardVideo';
 import { ContactPhone } from './ContactPhone';
 import { ScreenHead } from './ui';
 import { ReplyNote } from './MyClock';
-import { FitCheck } from './FitCheck';
-import { WorkPassButton } from './WorkPassButton';
 import { track } from '@/lib/track';
 import { CareerMap } from './CareerMap';
 import { ExperienceAsk } from './ExperienceAsk';
@@ -511,7 +509,6 @@ export function Projects() {
 }
 
 export function Contact() {
-  const [fit, setFit] = useState(false);
   // Until the Singapore scene is generated, the city panorama stands in.
   const scene = art('scene-singapore') ?? art('city-bg');
   return (
@@ -530,20 +527,6 @@ export function Contact() {
             </div>
           ))}
         </dl>
-        <div className="tools">
-          <button type="button" className="fit-open" onClick={() => setFit(true)}>
-            <b>Is it a fit?</b>
-            <small>Three quick questions, honest answer</small>
-          </button>
-          <WorkPassButton className="fit-open">
-            <b>Can you sponsor me?</b>
-            <small>Singapore EP and S Pass check</small>
-          </WorkPassButton>
-        </div>
-        {fit && <FitCheck onClose={() => setFit(false)} />}
-        <Link className="rc-link" to="/recruiter">
-          One-page recruiter summary →
-        </Link>
       </div>
     </div>
   );
