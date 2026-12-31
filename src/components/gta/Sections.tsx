@@ -30,6 +30,7 @@ import { lightChipLogos, TechIcon } from '@/components/site/tech-icons';
 
 import { hireFacts } from '@/data/hire';
 import { CardVideo } from './CardVideo';
+import { HoursInCommon } from './HoursInCommon';
 import { ContactPhone } from './ContactPhone';
 import { ScreenHead } from './ui';
 import { ReplyNote } from './MyClock';
@@ -527,6 +528,7 @@ export function Contact() {
             </div>
           ))}
         </dl>
+        <HoursInCommon />
       </div>
     </div>
   );

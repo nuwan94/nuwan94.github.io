@@ -10,6 +10,7 @@ import { projects, projectSlug } from '@/data/projects';
 import { track } from '@/lib/track';
 import { OPEN_AI } from '@/components/gta/AiPopup';
 import { BookCallButton } from '@/components/gta/BookCall';
+import { HoursInCommon } from '@/components/gta/HoursInCommon';
 import { WorkPassButton } from '@/components/gta/WorkPassButton';
 
 const featured = ['Cut+Dry', 'SWMS Modernization', 'Thalkote Villas'];
@@ -35,7 +36,7 @@ export function Recruiter() {
         <div>
           <span className="rc-kicker">Recruiter summary</span>
           <h1>Nuwan Alawatta</h1>
-          <p>Full-Stack Software Engineer · Java, Spring Boot, React · Sri Lanka</p>
+          <p>Full-Stack Software Engineer · Java, Spring Boot, React · Remote from Sri Lanka</p>
         </div>
         <div className="rc-actions">
           <a className="rc-btn primary" href={cvRequest.email} onClick={() => track('cv-request', { by: 'email' })}>
@@ -78,8 +79,11 @@ export function Recruiter() {
               </span>
             ))}
           </div>
+          <HoursInCommon />
           <p className="rc-more">
-            <WorkPassButton className="rc-linkbtn">Check Singapore work pass eligibility →</WorkPassButton>
+            <WorkPassButton className="rc-linkbtn">
+              Hiring in Singapore? Check work pass eligibility →
+            </WorkPassButton>
           </p>
         </section>
 

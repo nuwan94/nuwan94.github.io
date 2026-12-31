@@ -47,7 +47,7 @@ const SUDO_LINES = [
   '[sudo] password for recruiter: ********',
   'Checking references........ ok',
   'Verifying 5+ yrs Java, Spring Boot, React... ok',
-  'Availability: now. Work pass: EP sponsorship required.',
+  'Availability: now. Remote: yes. Singapore: EP sponsorship required.',
   'Access granted. Opening contact details…',
 ];
 

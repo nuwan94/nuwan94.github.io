@@ -58,7 +58,7 @@ export function Profile() {
               </div>
               <div className="pills">
                 <Link className="pill live" to="/recruiter" title="One-page recruiter summary">
-                  {t('Open to roles')} →
+                  {t('Open to remote')} →
                 </Link>
                 <span className="pill">5+ yrs · Java, Spring Boot, React</span>
               </div>

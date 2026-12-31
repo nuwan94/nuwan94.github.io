@@ -28,7 +28,18 @@ const questions: Question[] = [
     title: 'Where, and how would I work?',
     weight: 30,
     options: [
-      { label: 'Remote, anywhere', score: 1, note: 'I’m open to remote work', level: 'good' },
+      {
+        label: 'Remote, from Sri Lanka is fine',
+        score: 1,
+        note: 'Remote is my first choice, as a contractor or through an employer of record',
+        level: 'good',
+      },
+      {
+        label: 'Remote, but only within our country',
+        score: 0.2,
+        note: 'I’m based in Sri Lanka, so a role tied to another country would need a conversation',
+        level: 'gap',
+      },
       {
         label: 'Singapore, can sponsor an Employment Pass',
         score: 1,
@@ -44,7 +55,7 @@ const questions: Question[] = [
       {
         label: 'Elsewhere, on-site',
         score: 0.3,
-        note: 'I’m aiming for Singapore or remote, so this would need a conversation',
+        note: 'I’m aiming for remote or Singapore, so this would need a conversation',
         level: 'gap',
       },
     ],
