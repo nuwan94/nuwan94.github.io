@@ -10,7 +10,7 @@ import { TrophyButton } from './Achievements';
 import { Accessibility } from './Accessibility';
 import { useModeText } from '@/lib/modes';
 
-const SITE_TITLE = 'Nuwan Alawatta — Full-Stack Software Engineer';
+const SITE_TITLE = 'Nuwan Alawatta — Remote Full-Stack Engineer, Java & React';
 
 // The whole site is one pause-menu window: tabs in the top bar swap the screen
 // below instead of scrolling a long page. Q / E switch tabs, Esc goes back,

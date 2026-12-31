@@ -35,9 +35,9 @@ const sections: Page[] = [
   },
   {
     path: '/recruiter',
-    title: `Recruiter summary — ${NAME}`,
+    title: `Hire ${NAME} — Remote Full-Stack Engineer, Sri Lanka`,
     description:
-      'One-page summary of Nuwan Alawatta for recruiters: role sought, availability, core stack, experience, key projects and how to get in touch.',
+      'One-page summary for recruiters: remote full-stack or backend engineer in Sri Lanka, also open to Singapore. Java, Spring Boot, React and AWS, available now.',
   },
   {
     path: '/articles',
@@ -47,7 +47,8 @@ const sections: Page[] = [
   {
     path: '/contact',
     title: `Contact — ${NAME}`,
-    description: 'Get in touch with Nuwan Alawatta by email, LinkedIn or GitHub, or request the CV.',
+    description:
+      'Hiring for a remote role? Contact Nuwan Alawatta in Sri Lanka, book a call, request the CV and see how many working hours your time zone shares.',
   },
 ];
 
@@ -56,6 +57,9 @@ const slug = (headline: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+
+// "January 15, 2024" or "2024-01-15" -> "2024-01-15", the form search engines read.
+const isoDate = (d: string) => (/^\d{4}-/.test(d) ? d : new Date(`${d} UTC`).toISOString().slice(0, 10));
 
 // One page per Markdown article, from its frontmatter.
 export function articlePages(root: string): Page[] {
@@ -71,7 +75,7 @@ export function articlePages(root: string): Page[] {
       path: `/articles/${file.replace(/\.md$/, '')}`,
       title: `${field('title')} — ${NAME}`,
       description: field('description'),
-      date: field('pubDate'),
+      date: isoDate(field('pubDate')),
     };
   });
 }
@@ -102,6 +106,35 @@ export const previewName = (page: string) => `${page.slice(1).replaceAll('/', '-
 const fill = (html: string, body: string) =>
   html.replace('<div id="root"><!--page--></div>', () => `<div id="root" data-static>${body}</div>`);
 
+// The Person block in index.html, wrapped for the page it's on: the home page is
+// their profile, an article is something they wrote.
+function structured(html: string, page?: Page) {
+  return html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (_, open, json, close) => {
+    const { '@context': context, ...rest } = JSON.parse(json);
+    const person = { '@id': `${SITE}/#me`, ...rest };
+    const graph: object[] = page
+      ? [person]
+      : [
+          { '@type': 'WebSite', url: `${SITE}/`, name: NAME },
+          { '@type': 'ProfilePage', url: `${SITE}/`, mainEntity: person },
+        ];
+    if (page?.date) {
+      graph.push({
+        '@type': 'BlogPosting',
+        headline: page.title.replace(` — ${NAME}`, ''),
+        description: page.description,
+        datePublished: page.date,
+        url: `${SITE}${page.path}`,
+        image: html.match(/<meta property="og:image" content="([^"]*)/)?.[1],
+        author: { '@id': person['@id'] },
+      });
+    }
+    // "<" is escaped so text can't close the script tag.
+    const out = JSON.stringify({ '@context': context, '@graph': graph }).replace(/</g, '\\u003c');
+    return `${open}${out}${close}`;
+  });
+}
+
 function render(html: string, page: Page, hasPreview: boolean) {
   const url = `${SITE}${page.path}`;
   const title = esc(page.title);
@@ -117,7 +150,7 @@ function render(html: string, page: Page, hasPreview: boolean) {
       `<meta property="og:type" content="article" />\n    <meta property="article:published_time" content="${esc(page.date)}" />`,
     );
   }
-  return html
+  return structured(html, page)
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
     .replace(/(<meta (?:name|property)="(?:og:|twitter:)?title" content=")[^"]*/g, `$1${title}`)
     .replace(/(<meta (?:name|property)="(?:og:|twitter:)?description" content=")[^"]*/g, `$1${desc}`)
@@ -165,7 +198,7 @@ export function seoPages(): Plugin {
         const preview = fs.existsSync(path.join(root, 'public/og', previewName(page.path)));
         fs.writeFileSync(file, fill(render(html, page, preview), await renderPage(page.path)));
       }
-      fs.writeFileSync(path.join(outDir, 'index.html'), fill(html, await renderPage('/')));
+      fs.writeFileSync(path.join(outDir, 'index.html'), fill(structured(html), await renderPage('/')));
       const today = new Date().toISOString().slice(0, 10);
       const urls = ['/', ...pages.map((p) => p.path)]
         .map((p) => `  <url><loc>${SITE}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod></url>`)

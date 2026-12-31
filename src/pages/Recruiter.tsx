@@ -20,7 +20,7 @@ const featured = ['Cut+Dry', 'SWMS Modernization', 'Thalkote Villas'];
 export function Recruiter() {
   useEffect(() => {
     const previous = document.title;
-    document.title = 'Recruiter summary — Nuwan Alawatta';
+    document.title = 'Hire Nuwan Alawatta — Remote Full-Stack Engineer, Sri Lanka';
     track('recruiter-view');
     window.scrollTo(0, 0);
     return () => {
@@ -81,9 +81,7 @@ export function Recruiter() {
           </div>
           <HoursInCommon />
           <p className="rc-more">
-            <WorkPassButton className="rc-linkbtn">
-              Hiring in Singapore? Check work pass eligibility →
-            </WorkPassButton>
+            <WorkPassButton className="rc-linkbtn">Hiring in Singapore? Check work pass eligibility →</WorkPassButton>
           </p>
         </section>
 
